@@ -11,7 +11,7 @@
 \midrule
 Qual.\ changed  & 0.15 & 0.36 & 0 & 1 & 0.24 & 0.43 & 0 & 1 \\
 Qual.\ count    & 0.48 & 0.81 & 0 & 4 & 0.69 & 1.11 & 0 & 6 \\
-Suspense        & 0.50 & 0.50 & 0 & 1 & 0.57 & 0.50 & 0 & 1 \\
+Suspense        & 0.56 & 0.50 & 0 & 1 & 0.74 & 0.44 & 0 & 1 \\
 Elo 1st         & 1984.9 & 74.4 & 1845 & 2169 & 1993.0 & 57.3 & 1850 & 2127 \\
 Elo 2nd         & 1862.6 & 62.5 & 1678 & 1986 & 1896.0 & 72.9 & 1766 & 2043 \\
 Elo 3rd         & 1780.7 & 64.5 & 1644 & 1920 & 1833.4 & 70.6 & 1671 & 1973 \\
@@ -22,7 +22,7 @@ Observations    & \multicolumn{4}{c}{6{,}789} & \multicolumn{4}{c}{4{,}044} \\
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} Unit of observation is a group minute on matchday~3. The dataset spans from minute~0 to minute~90 for each group, extended beyond minute~90 for groups in which at least one goal was scored in extra time. \textit{Qual.\ changed} equals~1 when a goal at that minute changes the set of qualifying teams. \textit{Qual.\ count} is the cumulative number of such changes within the group up to that minute. \textit{Suspense} equals~1 when the next goal would change the qualifying composition. \textit{Elo 1st}--\textit{Elo 4th} are group-level Elo ranks from highest to lowest.
+\item \textit{Notes:} Unit of observation is a group minute on matchday~3. The dataset spans from minute~0 to minute~90 for each group, extended beyond minute~90 for groups in which at least one goal was scored in stoppage time. \textit{Qual.\ changed} equals 1 when the last goal scored up to that minute changed the set of qualifying teams (the value is carried forward until the next goal). \textit{Qual.\ count} is the cumulative number of such changes within the group up to that minute. \textit{Suspense} equals~1 when the next goal would change the qualifying composition. \textit{Elo 1st}--\textit{Elo 4th} are group-level Elo ranks from highest to lowest.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

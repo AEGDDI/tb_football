@@ -7,6 +7,10 @@ set more off
 
 local base "C:/Users/`c(username)'/Documents/GitHub/tb_football"
 
+* Log file (plain text, overwritten at every run)
+capture log close _all
+log using "`base'/code/estimation/regression.log", replace text name(reg)
+
 
 * ============================================================
 * GOALS DATASET
@@ -301,3 +305,6 @@ margins, dydx(*)
 * Robustness: elo common support
 logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if elo_overlap == 1, vce(cluster group_num)
 margins, dydx(*)
+
+
+log close reg

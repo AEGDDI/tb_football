@@ -14,7 +14,7 @@
 \midrule
 \multicolumn{7}{l}{\textit{Panel A: Main specifications}} \\[2pt]
 FIFA\_rule & $-0.097^{**}$ & $-0.083^{*}$ & $-0.065$ & $-0.043$ & $-0.331$ & $-0.271$ \\
-          & $(0.048)$ & $(0.046)$ & $(0.045)$ & $(0.042)$ & $(0.243)$ & $(0.237)$ \\[3pt]
+          & $(0.048)$ & $(0.045)$ & $(0.044)$ & $(0.041)$ & $(0.244)$ & $(0.238)$ \\[3pt]
 Match-level Elo & \checkmark & \checkmark & -- & -- & -- & -- \\
 Group-level Elo & -- & -- & \checkmark & \checkmark & \checkmark & \checkmark \\
 Year trend  & -- & \checkmark & -- & \checkmark & -- & \checkmark \\[3pt]
@@ -23,21 +23,21 @@ Observations    & 607 & 607 & 725 & 725 & 118 & 118 \\
 \multicolumn{7}{l}{\textit{Panel B: Robustness, FIFA\_rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{M1} & \multicolumn{2}{c}{M2} & \multicolumn{2}{c}{M3} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Two qualifying teams    & \multicolumn{2}{c}{$-0.074$} & \multicolumn{2}{c}{$-0.031$} & \multicolumn{2}{c}{$-0.118$} \\
-                        & \multicolumn{2}{c}{$(0.046)$} & \multicolumn{2}{c}{$(0.044)$} & \multicolumn{2}{c}{$(0.304)$} \\
-Three qualifying teams  & \multicolumn{2}{c}{$-0.414$} & \multicolumn{2}{c}{$-0.539$} & \multicolumn{2}{c}{$-2.597$} \\
-                        & \multicolumn{2}{c}{$(0.629)$} & \multicolumn{2}{c}{$(0.499)$} & \multicolumn{2}{c}{$(1.892)$} \\
-2-points rule ($\le 1992$) & \multicolumn{2}{c}{$0.044$} & \multicolumn{2}{c}{$0.242$} & \multicolumn{2}{c}{$0.599$} \\
-                        & \multicolumn{2}{c}{$(0.125)$} & \multicolumn{2}{c}{$(0.170)$} & \multicolumn{2}{c}{$(0.829)$} \\
+Two qualifying teams    & \multicolumn{2}{c}{$-0.080^{*}$} & \multicolumn{2}{c}{$-0.034$} & \multicolumn{2}{c}{$-0.118$} \\
+                        & \multicolumn{2}{c}{$(0.045)$} & \multicolumn{2}{c}{$(0.042)$} & \multicolumn{2}{c}{$(0.306)$} \\
+Three qualifying teams  & \multicolumn{2}{c}{$-0.431$} & \multicolumn{2}{c}{$-0.554$} & \multicolumn{2}{c}{$-2.597$} \\
+                        & \multicolumn{2}{c}{$(0.627)$} & \multicolumn{2}{c}{$(0.498)$} & \multicolumn{2}{c}{$(1.921)$} \\
+2-points rule ($\le 1992$) & \multicolumn{2}{c}{$0.045$} & \multicolumn{2}{c}{$0.241$} & \multicolumn{2}{c}{$0.599$} \\
+                        & \multicolumn{2}{c}{$(0.122)$} & \multicolumn{2}{c}{$(0.166)$} & \multicolumn{2}{c}{$(0.853)$} \\
 3-points rule ($> 1992$) & \multicolumn{2}{c}{$-0.092^{*}$} & \multicolumn{2}{c}{$-0.047$} & \multicolumn{2}{c}{$-0.284$} \\
-                        & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.041)$} & \multicolumn{2}{c}{$(0.252)$} \\
+                        & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.041)$} & \multicolumn{2}{c}{$(0.254)$} \\
 Elo common support      & \multicolumn{2}{c}{$-0.071$} & \multicolumn{2}{c}{$-0.043$} & \multicolumn{2}{c}{$-0.263$} \\
-                        & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.044)$} & \multicolumn{2}{c}{$(0.240)$} \\
+                        & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.044)$} & \multicolumn{2}{c}{$(0.242)$} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} M1 and M2 are logit models; coefficients are average marginal effects (AME). M3 is a Poisson model reporting log-rate coefficients. M1 controls for the Elo ratings of the stronger (\textit{elo\_fav}) and weaker (\textit{elo\_und}) team in each match. M2 and M3 include the four group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level for M1--M2; HC0 robust standard errors for M3. The outcome variable is \textit{qual\_changed} (binary) in M1--M2 and the group-level maximum of \textit{qual\_count} in M3. Panel~B reports only the FIFA\_rule estimate; all Panel~B specifications include year trend. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} M1 and M2 are logit models; coefficients are average marginal effects (AME). M3 is a Poisson model reporting log-rate coefficients. M1 controls for the Elo ratings of the stronger (\textit{elo\_fav}) and weaker (\textit{elo\_und}) team in each match. M2 and M3 include the four group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level for M1--M2; robust standard errors for M3. The outcome variable is \textit{qual\_changed} (binary) in M1--M2 and the group-level maximum of \textit{qual\_count} in M3. Panel~B reports only the FIFA\_rule estimate; all Panel~B specifications include year trend. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

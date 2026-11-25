@@ -12,8 +12,8 @@
  & (1) Main & (2) $+$Year & (3) Main & (4) $+$Year \\
 \midrule
 \multicolumn{5}{l}{\textit{Panel A: Main specifications}} \\[2pt]
-FIFA\_rule & $-0.031$ & $\phantom{-}0.001$ & $-0.103^{**}$ & $-0.086^{*}$ \\
-          & $(0.081)$ & $(0.083)$ & $(0.049)$ & $(0.045)$ \\[3pt]
+FIFA\_rule & $-0.134^{*}$ & $-0.098$ & $-0.103^{**}$ & $-0.086^{*}$ \\
+          & $(0.073)$ & $(0.079)$ & $(0.049)$ & $(0.045)$ \\[3pt]
 Group-level Elo controls & \checkmark & \checkmark & \checkmark & \checkmark \\
 Year trend & -- & \checkmark & -- & \checkmark \\[3pt]
 Observations & 10{,}833 & 10{,}833 & 10{,}833 & 10{,}833 \\
@@ -21,21 +21,21 @@ Observations & 10{,}833 & 10{,}833 & 10{,}833 & 10{,}833 \\
 \multicolumn{5}{l}{\textit{Panel B: Robustness, FIFA\_rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{MBM-A} & \multicolumn{2}{c}{MBM-B} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Two qualifying teams    & \multicolumn{2}{c}{$-0.084$} & \multicolumn{2}{c}{$-0.049$} \\
-                        & \multicolumn{2}{c}{$(0.095)$} & \multicolumn{2}{c}{$(0.052)$} \\
-Three qualifying teams  & \multicolumn{2}{c}{$-0.219$} & \multicolumn{2}{c}{$-0.073$} \\
-                        & \multicolumn{2}{c}{$(0.753)$} & \multicolumn{2}{c}{$(0.525)$} \\
-2-points rule ($\le 1992$) & \multicolumn{2}{c}{$\phantom{-}0.265$} & \multicolumn{2}{c}{$\phantom{-}0.290^{**}$} \\
-                        & \multicolumn{2}{c}{$(0.278)$} & \multicolumn{2}{c}{$(0.142)$} \\
-3-points rule ($> 1992$) & \multicolumn{2}{c}{$\phantom{-}0.014$} & \multicolumn{2}{c}{$-0.105^{**}$} \\
-                        & \multicolumn{2}{c}{$(0.086)$} & \multicolumn{2}{c}{$(0.046)$} \\
-Elo common support      & \multicolumn{2}{c}{$-0.012$} & \multicolumn{2}{c}{$-0.083^{*}$} \\
-                        & \multicolumn{2}{c}{$(0.084)$} & \multicolumn{2}{c}{$(0.048)$} \\
+Two qualifying teams    & \multicolumn{2}{c}{$-0.173^{**}$} & \multicolumn{2}{c}{$-0.052$} \\
+                        & \multicolumn{2}{c}{$(0.086)$} & \multicolumn{2}{c}{$(0.052)$} \\
+Three qualifying teams  & \multicolumn{2}{c}{$\phantom{-}0.269$} & \multicolumn{2}{c}{$-0.074$} \\
+                        & \multicolumn{2}{c}{$(0.573)$} & \multicolumn{2}{c}{$(0.539)$} \\
+2-points rule ($\le 1992$) & \multicolumn{2}{c}{$\phantom{-}0.680^{***}$} & \multicolumn{2}{c}{$\phantom{-}0.290^{**}$} \\
+                        & \multicolumn{2}{c}{$(0.225)$} & \multicolumn{2}{c}{$(0.142)$} \\
+3-points rule ($> 1992$) & \multicolumn{2}{c}{$-0.119$} & \multicolumn{2}{c}{$-0.105^{**}$} \\
+                        & \multicolumn{2}{c}{$(0.084)$} & \multicolumn{2}{c}{$(0.046)$} \\
+Elo common support      & \multicolumn{2}{c}{$-0.109$} & \multicolumn{2}{c}{$-0.083^{*}$} \\
+                        & \multicolumn{2}{c}{$(0.079)$} & \multicolumn{2}{c}{$(0.047)$} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} Logit models estimated on the minute-by-minute (MBM) dataset. MBM-A uses the binary \textit{suspense} indicator as the dependent variable; MBM-B uses \textit{qual\_changed}, a binary indicator equal to~1 when the qualifying composition changes at that minute. Group-level Elo ranks (\textit{elo1st}--\textit{elo4th}) are included as controls in all specifications. Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B robustness samples follow the same definitions as in Table~\ref{tab:reg_grp}. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} Logit models estimated on the minute-by-minute (MBM) dataset. MBM-A uses the binary \textit{suspense} indicator as the dependent variable; MBM-B uses \textit{qual\_changed}, a binary indicator equal to 1 when the last goal scored up to that minute changed the qualifying composition. Group-level Elo ranks (\textit{elo1st}--\textit{elo4th}) are included as controls in all specifications. Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B robustness samples follow the same definitions as in Table~\ref{tab:reg_grp}. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

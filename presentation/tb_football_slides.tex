@@ -1,0 +1,720 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,appendixnumberbeamer}
+\usepackage[english]{babel}
+\graphicspath{{figures/}{../paper/tb_football/images/}}
+
+% ---- look ----
+\usetheme{default}
+\definecolor{molde}{HTML}{0B5FA5}
+\definecolor{accent}{HTML}{B85C00}
+\definecolor{ink}{HTML}{2B2B2B}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=molde}
+\setbeamercolor{frametitle}{fg=molde}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamercolor{block title}{fg=white,bg=molde}
+\setbeamercolor{block body}{bg=molde!7}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{footline}{\hspace*{1em}{\tiny\color{gray}\insertsection}\hfill{\scriptsize\color{gray}\insertframenumber/\inserttotalframenumber}\hspace*{1em}\vspace*{0.6em}}
+\setlength{\leftmargini}{1.3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\src}[1]{\vfill{\scriptsize\color{gray}#1}}
+\renewcommand{\arraystretch}{1.12}
+\AtBeginSection[]{\begin{frame}[noframenumbering,plain]\vfill{\usebeamerfont{title}\Large\bfseries\color{molde}\insertsection}\par\vspace{0.4em}{\color{molde}\rule{0.3\linewidth}{1.2pt}}\vfill\end{frame}}
+
+\title{UEFA vs FIFA Tie Break:\\Which Creates More Suspense?}
+\author{Alessandro Di Mattia and Alex Krumer}
+\institute{Faculty of Business Administration and Social Sciences\\Molde University College}
+\date{November 2026}
+\titlegraphic{\includegraphics[height=0.8cm]{logo.png}}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]\titlepage\end{frame}
+
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Introduction}
+
+\begin{frame}{Suspense is valuable to fans and to organizers}
+\begin{itemize}\setlength{\itemsep}{0.6em}
+\item Fans enjoy \textbf{non-instrumental information}: the uncertainty of a match, regardless of its final result (Ely et al., 2015; Vorderer et al., 2004)
+\item FIFA World Cup 2022
+  \begin{itemize}
+  \item About 2.87 billion viewers watched at least one minute (FIFA, 2023)
+  \item Broadcasting and commercial rights above USD 6.3 billion, 83\% of FIFA revenue in the cycle (FIFA, 2022)
+  \end{itemize}
+\item UEFA Euro 2024
+  \begin{itemize}
+  \item 2.67 million spectators over 51 matches and 5.7 billion television viewers (SportsPro Media, 2024; UEFA, 2024)
+  \end{itemize}
+\item Organizers choose the rules, and the rules affect how long qualification stays open
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Two ways to separate teams that are level on points}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{FIFA (World Cup, 1986 to 2022)}
+\begin{enumerate}
+\item Points
+\item Overall goal difference
+\item Overall goals scored
+\item Head-to-head, then fair play or lots
+\end{enumerate}
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{UEFA (European Championship)}
+\begin{enumerate}
+\item Points
+\item Head-to-head (points, goal difference, goals)
+\item Overall goal difference
+\item Overall goals scored
+\end{enumerate}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{1em}
+\begin{itemize}
+\item Head-to-head between two teams is often settled before the last round
+\item Goal difference can change with every goal, in either match
+\item UEFA has used head-to-head since 1996. For 2026, FIFA moved to it as well
+\end{itemize}
+\src{Orderings as implemented in the paper (Appendix A.1).}
+\end{frame}
+
+\begin{frame}{The same goals, two rules: Group E, World Cup 2022}
+\centering\footnotesize
+\begin{tabular}{r l l l}
+\toprule
+Minute & Goal by & Qualifying pair, \textbf{FIFA} & Qualifying pair, \textbf{UEFA}\\
+\midrule
+0  & (kick-off)  & Spain, Japan & Spain, \alert{Costa Rica}\\
+10 & Germany     & Spain, Germany & Spain, \alert{Japan}\\
+11 & Spain       & Spain, Germany & Spain, Germany\\
+48 & Japan       & Spain, Japan & Spain, Japan\\
+51 & Japan       & Japan, Spain & Japan, Spain\\
+58 & Costa Rica  & Japan, Spain & Japan, Spain\\
+70 & Costa Rica  & Japan, Costa Rica & Japan, Costa Rica\\
+73 & Germany     & Japan, Spain & Japan, Spain\\
+85, 89 & Germany & Japan, Spain & Japan, Spain\\
+\midrule
+\multicolumn{2}{l}{Changes in the qualifying pair} & \textbf{4} & \textbf{5}\\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+\begin{itemize}\small
+\item The rule changes who is qualifying during play (minutes 0 and 10), with identical goals
+\item In this group head-to-head gives one more change, so the direction is an empirical question
+\end{itemize}
+\src{Standings if both matches (Spain vs Japan, Costa Rica vs Germany) ended at the current score.}
+\end{frame}
+
+\begin{frame}{Research question and preview}
+\begin{block}{Question}
+How does the tie-breaking rule affect suspense in the group stage?
+\end{block}
+\begin{itemize}\setlength{\itemsep}{0.5em}
+\item \textbf{Measure:} suspense equals one when one more goal could change the set of qualifying teams
+\item \textbf{Design:} rank the same real groups under both rules, 74 World Cup and 44 European Championship groups
+\item \textbf{World Cup:} mean suspense is 0.536 under the UEFA rule and 0.540 under the FIFA rule ($p=0.77$)
+\item \textbf{European Championship:} 0.693 and 0.676 ($p=0.16$)
+\item \textbf{Actual changes} in the qualifying teams do not differ significantly between rules
+\item The choice of rule has a limited effect on average suspense
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Literature review}
+
+\begin{frame}{Four strands of literature}
+\footnotesize
+\begin{tabularx}{\textwidth}{P{2.9cm} P{3.5cm} L}
+\toprule
+Strand & Question & Studies\\
+\midrule
+Theory of suspense and enjoyment & Why do people enjoy uncertainty? & Vorderer et al. (2004); Zillmann (2013); Ely et al. (2015)\\
+Suspense and demand for sport & Do audiences respond to suspense during play? & Alavy et al. (2010); Bizzozero et al. (2016); Buraimo et al. (2020, 2022); Flepp et al. (2026)\\
+Tournament design & Which formats create bad incentives? & Csat\'o (2020); Chater et al. (2021); Szczecinski \& Roatis (2022); Lapr\'e \& Palazzolo (2022, 2023); Renn\'o-Costa (2023); Troyano (2023); Guajardo \& Krumer (2024); Csat\'o \& Gyimesi (2025)\\
+Tie-breaking rules & What do the criteria change? & Berker (2014); Csat\'o (2023, 2025); Csat\'o \& Gyimesi (2026)\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Strand 1: theory of suspense and enjoyment}
+\begin{itemize}\setlength{\itemsep}{0.8em}
+\item \textbf{Vorderer, Klimmt \& Ritterfeld (2004)}\\ Place enjoyment at the centre of a model of media entertainment, with prerequisites in both the user and the media product
+\item \textbf{Zillmann (2013)}\\ Psychology of suspense in drama
+\item \textbf{Ely, Frankel \& Kamenica (2015)}\\ Model demand for non-instrumental information
+  \begin{itemize}
+  \item \emph{Suspense}: larger variance of next period's beliefs
+  \item \emph{Surprise}: current belief further from last period's belief
+  \item Study how information should be revealed over time, with sports among the applications
+  \end{itemize}
+\end{itemize}
+\vspace{0.5em}
+$\Rightarrow$ Suspense is forward-looking. Our indicator follows this idea: it asks whether the \emph{next} goal could matter.
+\end{frame}
+
+\begin{frame}{Strand 2: do audiences respond to suspense?}
+\footnotesize
+\begin{tabularx}{\textwidth}{P{2.7cm} P{4.3cm} L}
+\toprule
+Study & Setting & Main finding\\
+\midrule
+Alavy et al. (2010) & English football, minute-by-minute TV audience & Uncertainty matters, but the progression of the match drives viewing. Viewers leave as a draw becomes more likely\\
+Bizzozero et al. (2016) & 80 Wimbledon men's matches, 2009 to 2014, 8,563 minute observations & Suspense and surprise both raise demand. Surprise seems more important, and both matter more late in the match\\
+Buraimo et al. (2020) & Premier League, close to 50,000 minute observations & Suspense, surprise and shock raise demand, also with a traditional measure of outcome uncertainty\\
+Buraimo et al. (2022) & 790 Premier League matches, 2013 to 2019 & Higher interest in matches that may matter for end-of-season outcomes. Player talent is measured with sport analytics\\
+Flepp et al. (2026) & More than 25,000 matches, European leagues, 2010/11 to 2023/24 & Average suspense is below a perfectly balanced benchmark, while surprise is generally within it\\
+\bottomrule
+\end{tabularx}
+\src{Flepp et al.: findings from the preprint abstract (arXiv:2506.21253).}
+\end{frame}
+
+\begin{frame}{Strand 3a: formats and incentives}
+\footnotesize
+\begin{tabularx}{\textwidth}{P{3.3cm} P{3.6cm} L}
+\toprule
+Study & Focus & Main finding or proposal\\
+\midrule
+Csat\'o (2020) & UEFA qualification rules & Rules can make a draw (weakly) dominant for both teams. Incentive incompatibility can eliminate a third, innocent team\\
+Chater et al. (2021) & Last round of World Cup groups & Method to evaluate competitiveness. Propose changes that raise stakes and reduce collusion opportunities\\
+Troyano (2023) & Three-team groups & Match order not fixed in advance gives collusion risk comparable to four-team groups\\
+Renn\'o-Costa (2023) & 48-team World Cup & Double elimination is found to be fairer, more strategy-proof and more exciting\\
+Guajardo \& Krumer (2024) & 12 groups of four & Formats that consider non-collusion, symmetric rest days and no dead rubbers\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Strand 3b: rankings, seeding and balance}
+\footnotesize
+\begin{tabularx}{\textwidth}{P{3.3cm} P{3.6cm} L}
+\toprule
+Study & Focus & Main finding or proposal\\
+\midrule
+Szczecinski \& Roatis (2022) & FIFA ranking & Match importance weights are counterproductive for prediction. Home advantage and an explicit draw model improve it\\
+Lapr\'e \& Palazzolo (2022) & Women's World Cup, 1991 to 2019 & Substantial imbalance across groups. One goal less in group opponents rating can raise the probability of reaching the quarterfinal by 33\%\\
+Lapr\'e \& Palazzolo (2023) & Men's World Cup, 1954 to 2022 & 88 more Elo points in group opponents rating can cut that probability from 0.174 to 0.081. None of the five seeding systems reduced this effect\\
+Csat\'o \& Gyimesi (2025) & 2026 World Cup & New classification of stakeless matches. Imbalanced groups drastically reduce those played by the strongest teams\\
+\bottomrule
+\end{tabularx}
+\vspace{0.8em}
+
+\normalsize$\Rightarrow$ Balance differs across groups and tournaments, so we control for Elo ratings.
+\end{frame}
+
+\begin{frame}{Strand 4: tie-breaking rules}
+\footnotesize
+\begin{tabularx}{\textwidth}{P{2.9cm} P{3.4cm} L}
+\toprule
+Study & Method & Main finding\\
+\midrule
+Berker (2014) & Historical and Monte Carlo data & The ranking of two teams can depend on a match without them. This occurs in more than 10\% of four-team groups under Euro 2012 rules and in less than 0.1\% under FIFA 2010 rules\\
+Csat\'o (2023) & Simulations, 2022/23 Nations League A & Priority to goal difference lowers the chance of a fixed position in the last round by at least two and usually five percentage points\\
+Csat\'o (2025) & Theory and simulations, Euro 2024 & Head-to-head raises the probability of a situation vulnerable to collusion by 11.5 to 14.8 percentage points\\
+Csat\'o \& Gyimesi (2026) & Simulations, 2026 World Cup & The change in tie-breaking rules raises the share of unimportant last-round matches by about 5.6 percentage points\\
+\bottomrule
+\end{tabularx}
+\vspace{0.8em}
+
+\normalsize$\Rightarrow$ These papers favour goal difference. They study incentives at given stages, mostly by simulation.
+\end{frame}
+
+\begin{frame}{What is missing}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{Suspense literature}
+\begin{itemize}
+\item Suspense about \textbf{one match}
+\item Minute-by-minute data from leagues and tennis
+\item Tournament rules are taken as given
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Tie-breaking literature}
+\begin{itemize}
+\item Incentives, fairness and collusion
+\item Mostly \textbf{simulations} of match results
+\item No measure of suspense during play
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{1.4em}
+\centering\alert{We connect the two: how the tie-breaking rule affects group-level suspense, with real goals and real groups.}
+\end{frame}
+
+% ============================================================
+\section{Contributions}
+
+\begin{frame}{Our contributions}
+\begin{enumerate}\setlength{\itemsep}{0.9em}
+\item \textbf{A group-level measure of suspense}\\ To the best of our knowledge new in sports economics. It complements match-level suspense, surprise and shock
+\item \textbf{Counterfactual ranking of real groups}\\ The same goals are evaluated under both rules, which keeps teams and results fixed
+\item \textbf{Suspense over time}\\ Goal-level and minute-by-minute data for 118 groups on the decisive matchday
+\item \textbf{Evidence for a current policy choice}\\ FIFA has moved to head-to-head for 2026
+\end{enumerate}
+\end{frame}
+
+% ============================================================
+\section{Data}
+
+\begin{frame}{Data sources and sample}
+\begin{itemize}
+\item Group-stage goals scraped from Wikipedia, cross-checked with FIFA and UEFA sources
+\item Elo ratings from the day before each tournament (international-football.net)
+\item \textbf{Third and final matchday only}: both matches of a group are played simultaneously
+\end{itemize}
+\vspace{0.6em}
+\centering\footnotesize
+\begin{tabular}{l r r}
+\toprule
+ & World Cup & European Championship\\
+\midrule
+Editions & 1986 to 2022 & 1984 to 2024\\
+Groups & 74 & 44\\
+Goals & 381 & 226\\
+Goal-level rows (goals plus one kick-off row per group) & 455 & 270\\
+Group-minute observations & 6,789 & 4,044\\
+\bottomrule
+\end{tabular}
+\src{Minutes run from 0 to 90, and beyond 90 for groups with a goal in stoppage time.}
+\end{frame}
+
+\begin{frame}{Tournament formats}
+\centering\footnotesize
+\begin{tabular}{l l c l}
+\toprule
+Competition & Editions & Groups & Teams that qualify\\
+\midrule
+World Cup & 1986 to 1994 & 6 & Top two and four best third-placed teams\\
+ & 1998 to 2022 & 8 & Top two\\
+\midrule
+European Championship & 1984 to 1992 & 2 & Top two\\
+ & 1996 to 2012 & 4 & Top two\\
+ & 2016 to 2024 & 6 & Top two and four best third-placed teams\\
+\bottomrule
+\end{tabular}
+\vspace{1em}
+\begin{itemize}
+\item Points for a win: two until 1992, three from 1994
+\item With third places, a goal can also change which thirds are among the best four
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Outcome variables}
+\small
+\begin{tabularx}{\textwidth}{l L}
+\toprule
+Variable & Definition\\
+\midrule
+\textit{suspense} & 1 if one more goal could change the set of qualifying teams\\
+\textit{qual\_changed} & 1 if the set of qualifying teams changes at this goal (minute data: value at the last goal, carried forward)\\
+\textit{qual\_count} & Cumulative number of changes within the group\\
+\midrule
+\textit{elo\_fav}, \textit{elo\_und} & Elo rating of the stronger and the weaker team in the match\\
+\textit{elo1st} to \textit{elo4th} & Elo ratings in the group, from highest to lowest\\
+\bottomrule
+\end{tabularx}
+\vspace{1em}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{Potential change}\\ \textit{suspense}: what could happen next
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{Actual change}\\ \textit{qual\_changed}, \textit{qual\_count}: what did happen
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Descriptive statistics}
+\centering\small
+\begin{tabular}{l cc cc}
+\toprule
+ & \multicolumn{2}{c}{World Cup (FIFA rule)} & \multicolumn{2}{c}{Euro (UEFA rule)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Mean & SD & Mean & SD\\
+\midrule
+\multicolumn{5}{l}{\textit{Goal level (381 and 226 goals)}}\\
+Qual. changed & 0.19 & 0.39 & 0.29 & 0.46\\
+Qual. count & 0.72 & 0.99 & 1.12 & 1.31\\
+Suspense & 0.47 & 0.50 & 0.64 & 0.48\\
+Elo, strongest in group & 1987.9 & 77.1 & 1998.4 & 58.3\\
+Elo, weakest in group & 1668.1 & 72.4 & 1748.6 & 86.0\\
+\midrule
+\multicolumn{5}{l}{\textit{Minute by minute (6,789 and 4,044 group minutes)}}\\
+Qual. changed & 0.15 & 0.36 & 0.24 & 0.43\\
+Suspense & 0.56 & 0.50 & 0.74 & 0.44\\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+
+Euro groups are stronger at the bottom and more balanced. This comparison mixes the rule with the tournament.
+\end{frame}
+
+% ============================================================
+\section{Estimation strategy}
+
+\begin{frame}{Building the suspense indicator}
+\begin{enumerate}\setlength{\itemsep}{0.5em}
+\item At each goal or minute, rank the four teams as if both matches ended now
+\item Find the teams that qualify: the top two and, in the six-group formats, the third if it is among the best four thirds at that moment
+\item Add one goal for \textbf{each of the four teams} in turn and update points, goal difference, goals scored, head-to-head and the ranking of thirds
+\item \textit{suspense} $=1$ if at least one of the four goals changes the teams that qualify
+\end{enumerate}
+\vspace{0.6em}
+\textbf{Example, Group F, Euro 2024.} Turkey vs Czech Republic starts 0--0. One Czech goal would put them above Turkey on points, so \textit{suspense} $=1$.
+\src{Thirds: finished groups at their final result, groups not yet played at 0--0. Two separate programs give the same value in all rows.}
+\end{frame}
+
+\begin{frame}{Strategy 1: each group under both rules}
+For group $g$, let $\bar S_g^{R}$ be mean suspense over its observations under rule $R$:
+\[
+\Delta_g = \bar S_g^{\,UEFA}-\bar S_g^{\,FIFA}, \qquad H_0:\; \mathbb{E}[\Delta_g]=0
+\]
+\begin{itemize}\setlength{\itemsep}{0.4em}
+\item Paired t-test and Wilcoxon signed-rank test
+\item Separately for 74 World Cup and 44 European Championship groups
+\item Same test for the mean qualification count
+\end{itemize}
+\vspace{0.4em}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{Strength}
+Teams, goals, minutes and format are held fixed. Only the rule changes
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Assumption}
+The goals would have been the same under the other rule (no behavioural response)
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Strategy 2: regressions across tournaments}
+\small
+Models 1 and 2 (logit, goal level):
+\[
+\Pr(\textit{qual\_changed}_{gk}=1)=\Lambda\big(\alpha+\beta\,\textit{FIFA\_rule}_g+X_{gk}'\gamma\big)
+\]
+Model 3 (Poisson, group level):
+\[
+\mathbb{E}[\textit{qual\_count}_g]=\exp\Big(\alpha+\beta\,\textit{FIFA\_rule}_g+\textstyle\sum_{r=1}^{4}\gamma_r\,\textit{elo}_g^{(r)}\Big)
+\]
+\begin{tabularx}{\textwidth}{l l L r}
+\toprule
+Model & Outcome & Elo controls & $N$\\
+\midrule
+M1, M4 & \textit{qual\_changed}, \textit{suspense} & Match level (goals only) & 607\\
+M2, M5 & \textit{qual\_changed}, \textit{suspense} & Group level (with kick-off rows) & 725\\
+M3 & \textit{qual\_count} & Group level & 118\\
+MBM-A, MBM-B & \textit{suspense}, \textit{qual\_changed} & Group level & 10,833\\
+\bottomrule
+\end{tabularx}
+\vspace{0.3em}
+
+Average marginal effects for logit. Standard errors clustered by group (year $\times$ stage); robust for M3.
+\end{frame}
+
+\begin{frame}{What each strategy identifies}
+\small
+\begin{tabularx}{\textwidth}{P{3.4cm} L L}
+\toprule
+ & Paired tests & Regressions\\
+\midrule
+Compares & One group, two rules & World Cup groups vs Euro groups\\
+Variation in the rule & Counterfactual ranking & Equal to the tournament dummy\\
+Elo controls & Not needed & Yes\\
+Other tournament differences & Held fixed & Part of $\beta$\\
+Reading & Effect of the rule, given the goals & Descriptive difference between tournaments\\
+\bottomrule
+\end{tabularx}
+\vspace{1em}
+
+\centering\alert{\normalsize The paired tests are the main evidence. The regressions describe the two tournaments.}
+\end{frame}
+
+% ============================================================
+\section{Results}
+
+\begin{frame}{No significant difference in average suspense}
+\centering\small
+\begin{tabular}{l cccc cc}
+\toprule
+ & & & & & \multicolumn{2}{c}{$p$-value}\\
+\cmidrule(lr){6-7}
+ & Groups & UEFA & FIFA & UEFA $-$ FIFA & t-test & Wilcoxon\\
+\midrule
+\multicolumn{7}{l}{\textit{World Cup}}\\
+Suspense & 74 & 0.536 & 0.540 & $-0.004$ & 0.765 & 0.722\\
+Qualification count & 74 & 0.525 & 0.557 & $-0.033$ & 0.377 & 0.534\\
+\midrule
+\multicolumn{7}{l}{\textit{European Championship}}\\
+Suspense & 44 & 0.693 & 0.676 & 0.017 & 0.164 & 0.188\\
+Qualification count & 44 & 0.790 & 0.873 & $-0.083$ & 0.316 & 0.625\\
+\bottomrule
+\end{tabular}
+\vspace{1em}
+\begin{itemize}
+\item World Cup: the two rules give almost the same average suspense
+\item Euro: slightly higher under the UEFA rule, not significant
+\item Minute by minute: World Cup $-0.001$ ($p=0.973$), Euro $+0.029$ ($p=0.064$)
+\item No significant difference in actual changes
+\end{itemize}
+\src{Group means over goal-level observations, including kick-off.}
+\end{frame}
+
+\begin{frame}{The rule matters in few groups}
+\centering
+\includegraphics[width=0.9\textwidth]{group_differences.pdf}
+\vspace{-0.3em}
+\begin{itemize}\small
+\item World Cup: 13 of 74 groups differ, FIFA higher in 7 of them. Euro: 5 of 44, FIFA higher in 1
+\item The gap is not significantly different between the two tournaments (Welch test, $p=0.27$)
+\item The tests cannot exclude small effects
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Suspense over the 90 minutes}
+\centering
+\includegraphics[width=0.9\textwidth]{suspense_minute.pdf}
+\vspace{-0.3em}
+\begin{itemize}\small
+\item World Cup: the lines are close. UEFA higher by 0.016 in minutes 0 to 30, FIFA higher by 0.024 in minutes 61 to 90
+\item Euro: UEFA never below FIFA. Average gap 0.052 in minutes 0 to 30 and 0.013 in minutes 61 to 90
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Regressions: fewer actual changes in the World Cup}
+\centering\small
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{M1: \textit{qual\_changed}} & \multicolumn{2}{c}{M2: \textit{qual\_changed}} & \multicolumn{2}{c}{M3: \textit{qual\_count}}\\
+ & \multicolumn{2}{c}{Logit (AME)} & \multicolumn{2}{c}{Logit (AME)} & \multicolumn{2}{c}{Poisson (coef.)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+FIFA\_rule & $-0.097^{**}$ & $-0.083^{*}$ & $-0.065$ & $-0.043$ & $-0.331$ & $-0.271$\\
+ & (0.048) & (0.045) & (0.044) & (0.041) & (0.244) & (0.238)\\
+Elo controls & Match & Match & Group & Group & Group & Group\\
+Year trend & No & Yes & No & Yes & No & Yes\\
+Observations & 607 & 607 & 725 & 725 & 118 & 118\\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+\begin{itemize}
+\item A World Cup goal is 9.7 percentage points less likely to change the qualifying teams (M1)
+\item Minute by minute: $-0.103^{**}$ (0.049), and $-0.086^{*}$ (0.045) with year trend
+\item All estimates negative, not all significant
+\end{itemize}
+\src{Standard errors in parentheses. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$. FIFA\_rule equals 1 for World Cup groups.}
+\end{frame}
+
+\begin{frame}{Regressions: suspense in the two tournaments}
+\centering\small
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{M4: goal level} & \multicolumn{2}{c}{M5: goal level} & \multicolumn{2}{c}{MBM-A: minute level}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+FIFA\_rule & $-0.127^{*}$ & $-0.108$ & $-0.114$ & $-0.078$ & $-0.134^{*}$ & $-0.098$\\
+ & (0.073) & (0.074) & (0.072) & (0.076) & (0.073) & (0.079)\\
+Elo controls & Match & Match & Group & Group & Group & Group\\
+Year trend & No & Yes & No & Yes & No & Yes\\
+Observations & 607 & 607 & 725 & 725 & 10,833 & 10,833\\
+\bottomrule
+\end{tabular}
+\vspace{1em}
+\begin{itemize}
+\item Negative, at most weakly significant ($p=0.082$ in M4, $0.115$ in M5, $0.069$ in MBM-A), not significant with a year trend
+\item The coefficient also contains all other differences between the two tournaments
+\end{itemize}
+\src{Logit, average marginal effects. Standard errors clustered by group in parentheses.}
+\end{frame}
+
+\begin{frame}{Putting the two results together}
+Share of goals that change the qualifying teams:
+\vspace{0.5em}
+
+\centering
+\begin{tabular}{l c c c}
+\toprule
+ & UEFA rule & FIFA rule & FIFA $-$ UEFA\\
+\midrule
+World Cup (381 goals) & 0.176 & \textbf{0.192} & $+0.016$\\
+European Championship (226 goals) & \textbf{0.292} & 0.310 & $+0.018$\\
+\midrule
+World Cup $-$ Euro & $-0.116$ & $-0.118$ & \\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+\begin{itemize}
+\item The regressions compare the two \textbf{bold} cells: $0.192-0.292=-0.100$
+\item Under the \emph{same} rule, the World Cup is still 0.12 lower
+\item Within a tournament, the FIFA rule gives slightly \emph{more} changes
+\item \alert{The negative regression coefficient reflects the tournament, not the rule}
+\end{itemize}
+\src{Raw means, no controls, kick-off rows excluded.}
+\end{frame}
+
+\begin{frame}{Subsamples and robustness}
+\centering\footnotesize
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{3}{c}{\textit{qual\_changed}} & \multicolumn{3}{c}{\textit{suspense}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+FIFA\_rule & M1 & M2 & MBM-B & M4 & M5 & MBM-A\\
+\midrule
+Two qualifying teams & $-0.080^{*}$ & $-0.034$ & $-0.052$ & $-0.145^{*}$ & $-0.121$ & $-0.173^{**}$\\
+ & (0.045) & (0.042) & (0.052) & (0.081) & (0.089) & (0.086)\\
+Three qualifying teams & $-0.431$ & $-0.554$ & $-0.074$ & $-0.617$ & $-0.787$ & 0.269\\
+ & (0.627) & (0.498) & (0.539) & (0.665) & (0.546) & (0.573)\\
+2-points rule ($\le 1992$) & 0.045 & 0.241 & $0.290^{**}$ & 0.016 & $0.531^{**}$ & $0.680^{***}$\\
+ & (0.122) & (0.166) & (0.142) & (0.184) & (0.253) & (0.225)\\
+3-points rule ($>1992$) & $-0.092^{*}$ & $-0.047$ & $-0.105^{**}$ & $-0.114$ & $-0.094$ & $-0.119$\\
+ & (0.048) & (0.041) & (0.046) & (0.079) & (0.080) & (0.084)\\
+Elo common support & $-0.071$ & $-0.043$ & $-0.083^{*}$ & $-0.094$ & $-0.086$ & $-0.109$\\
+ & (0.048) & (0.044) & (0.047) & (0.077) & (0.077) & (0.079)\\
+\bottomrule
+\end{tabular}
+\vspace{0.5em}
+\begin{itemize}\small
+\item The sign of the estimates differs between points systems
+\item The 2-points sample is small: 12 World Cup and 6 Euro groups
+\end{itemize}
+\src{All specifications include a year trend.}
+\end{frame}
+
+% ============================================================
+\section{Conclusion}
+
+\begin{frame}{Conclusion}
+\begin{itemize}\setlength{\itemsep}{0.7em}
+\item Ranking the same groups under the two rules gives \textbf{no significant difference in average suspense} (World Cup $-0.004$, Euro $+0.017$)
+\item The rule affects neither \textbf{potential} nor \textbf{actual} changes significantly
+\item It matters for mean suspense in 13 of 74 World Cup groups and 5 of 44 Euro groups
+\item Cross-tournament regressions mainly capture differences between the two competitions
+\end{itemize}
+\vspace{0.6em}
+\begin{block}{Policy}
+We do not find that the move to head-to-head for 2026 by itself reduces suspense on the final matchday. It may affect incentives in other ways (Csat\'o, 2023; Csat\'o \& Gyimesi, 2026).
+\end{block}
+\end{frame}
+
+\begin{frame}{Limitations and next steps}
+\begin{itemize}\setlength{\itemsep}{0.6em}
+\item \textbf{Behaviour:} teams may play differently under another rule
+\item \textbf{Few affected groups:} 13 of 74 World Cup groups and 5 of 44 Euro groups differ
+\item \textbf{Early Euros:} 1984 to 1992 were ranked by goal difference first. Suspense is the same under both rules in these editions
+\item \textbf{Binary measure:} a probability-based version would add intensity
+\item \textbf{Demand:} we do not observe audiences, so the link to viewing rests on the literature
+\item \textbf{Extensions:} women's tournaments, and the 2026 World Cup as a first test of the new rule
+\end{itemize}
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+\vfill\centering{\Large\bfseries\color{molde}Thank you}\\[1.2em]
+alessandro1.e.g.d.di.mattia@himolde.no\\ alex.krumer@himolde.no
+\vfill
+\end{frame}
+
+% ============================================================
+\appendix
+\section*{Backup}
+
+\begin{frame}{Backup: suspense, turnover and group imbalance}
+\centering\small
+\begin{tabular}{l cc cc}
+\toprule
+ & \multicolumn{2}{c}{World Cup} & \multicolumn{2}{c}{European Championship}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Correlation & UEFA & FIFA & UEFA & FIFA\\
+\midrule
+\multicolumn{5}{l}{\textit{Goal level}}\\
+Suspense and qualification count & 0.532 & 0.627 & 0.442 & 0.503\\
+Suspense and Elo std & $-0.197$ & $-0.235$ & $-0.035$ & $-0.054$\\
+Qualification count and Elo std & $-0.110$ & $-0.179$ & 0.111 & 0.161\\
+\midrule
+\multicolumn{5}{l}{\textit{Minute by minute}}\\
+Suspense and qualification count & 0.461 & 0.508 & 0.383 & 0.449\\
+Suspense and Elo std & $-0.194$ & $-0.232$ & $-0.018$ & $-0.023$\\
+Qualification count and Elo std & $-0.107$ & $-0.177$ & 0.121 & 0.133\\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+
+More balanced World Cup groups have more suspense. In the Euro the correlation is close to zero.
+\end{frame}
+
+\begin{frame}{Backup: distribution of goals over time}
+\centering
+\includegraphics[width=0.95\textwidth]{gls_dist.png}
+\end{frame}
+
+\begin{frame}{Backup: suspense criteria in detail}
+\small
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Ranking}
+\begin{itemize}
+\item FIFA: points, goal difference, goals scored, head-to-head
+\item UEFA: points, head-to-head, goal difference, goals scored
+\item Head-to-head is the table of the matches between \emph{all} teams level, applied again to teams still level
+\item Current scores enter for the matches in play
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Qualification}
+\begin{itemize}
+\item Top two, plus the third if among the best four
+\item Thirds ranked by points, goal difference, goals scored
+\item Groups not yet played enter at 0--0
+\item Teams level on everything: either may qualify. A goal that creates or removes this counts as a change
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{0.6em}
+Groups not played counted with two matches: World Cup $-0.005$ ($p=0.74$), Euro $+0.022$ ($p=0.09$).
+\end{frame}
+
+\begin{frame}[allowframebreaks,noframenumbering]{References}
+\tiny
+\setlength{\parskip}{2.5pt}
+Alavy, K., Gaskell, A., Leach, S., \& Szymanski, S. (2010). On the edge of your seat: Demand for football on television and the uncertainty of outcome hypothesis. \textit{International Journal of Sport Finance}, 5(2), 75.\par
+Berker, Y. (2014). Tie-breaking in round-robin soccer tournaments and its influence on the autonomy of relative rankings: UEFA vs. FIFA regulations. \textit{European Sport Management Quarterly}, 14(2), 194--210.\par
+Bizzozero, P., Flepp, R., \& Franck, E. (2016). The importance of suspense and surprise in entertainment demand: Evidence from Wimbledon. \textit{Journal of Economic Behavior \& Organization}, 130, 47--63.\par
+Buraimo, B., Forrest, D., McHale, I. G., \& Tena, J. de D. (2020). Unscripted drama: Soccer audience response to suspense, surprise, and shock. \textit{Economic Inquiry}, 58(2), 881--896.\par
+Buraimo, B., Forrest, D., McHale, I. G., \& Tena, J. de D. (2022). Armchair fans: Modelling audience size for televised football matches. \textit{European Journal of Operational Research}, 298(2), 644--655.\par
+Chater, M., Arrondel, L., Gayant, J.-P., \& Laslier, J.-F. (2021). Fixing match-fixing: Optimal schedules to promote competitiveness. \textit{European Journal of Operational Research}, 294(2), 673--683.\par
+Csat\'o, L. (2020). When neither team wants to win: A flaw of recent UEFA qualification rules. \textit{International Journal of Sports Science \& Coaching}, 15(4), 526--532.\par
+Csat\'o, L. (2023). How to avoid uncompetitive games? The importance of tie-breaking rules. \textit{European Journal of Operational Research}, 307(3), 1260--1269.\par
+Csat\'o, L. (2025). On head-to-head results as tie-breaker and consequent opportunities for collusion. \textit{IMA Journal of Management Mathematics}, 36, 215--230.\par
+Csat\'o, L., \& Gyimesi, A. (2025). Increasing competitiveness by imbalanced groups: The example of the 48-team FIFA World Cup. arXiv:2502.08565.\par
+Csat\'o, L., \& Gyimesi, A. (2026). Match classification in the last round of four-team round-robin tournaments. arXiv:2605.25610.\par
+Ely, J., Frankel, A., \& Kamenica, E. (2015). Suspense and surprise. \textit{Journal of Political Economy}, 123(1), 215--260.\par
+FIFA (2022). \textit{FIFA annual report 2022: 2019--2022 cycle in review}.\par
+FIFA (2023). \textit{FIFA World Cup Qatar 2022: Total media engagement report}; \textit{Global engagement \& audience report}.\par
+Flepp, R., Pawlowski, T., \& Richardson, T. (2026). Suspense and surprise in European football. \textit{European Journal of Operational Research}.\par
+Guajardo, M., \& Krumer, A. (2024). Tournament design for a FIFA World Cup with 12 four-team groups: Every win matters. In \textit{The Palgrave Handbook on the Economics of Manipulation in Sport} (pp. 207--230). Springer.\par
+Lapr\'e, M. A., \& Palazzolo, E. M. (2022). Quantifying the impact of imbalanced groups in FIFA Women's World Cup tournaments 1991--2019. \textit{Journal of Quantitative Analysis in Sports}, 18(3), 187--199.\par
+Lapr\'e, M. A., \& Palazzolo, E. M. (2023). The evolution of seeding systems and the impact of imbalanced groups in FIFA Men's World Cup tournaments 1954--2022. \textit{Journal of Quantitative Analysis in Sports}, 19(4), 317--332.\par
+Renn\'o-Costa, C. (2023). A double-elimination format for a 48-team FIFA World Cup. arXiv:2301.03411.\par
+SportsPro Media (2024). \textit{Euro 2024 in numbers: Attendance, TV ratings, and social media impact}.\par
+Szczecinski, L., \& Roatis, I.-I. (2022). FIFA ranking: Evaluation and path forward. \textit{Journal of Sports Analytics}, 8(4), 231--250.\par
+Troyano, J. A. (2023). A new competition format to avoid collusion in three-team sports tournaments. arXiv:2308.02507.\par
+UEFA (2024). \textit{A EURO to remember}.\par
+Vorderer, P., Klimmt, C., \& Ritterfeld, U. (2004). Enjoyment: At the heart of media entertainment. \textit{Communication Theory}, 14(4), 388--408.\par
+Zillmann, D. (2013). The psychology of suspense in dramatic exposition. In \textit{Suspense} (pp. 199--231). Routledge.\par
+\end{frame}
+
+\end{document}

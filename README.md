@@ -8,11 +8,7 @@ This repository contains the data and code for a paper comparing the group-level
 
 ## Main Finding
 
-**FIFA's goal-difference rule generates significantly more group-level suspense in the World Cup than UEFA's head-to-head rule.**
-
-A goal scored on the last matchday of the group stage under FIFA rules is associated with a **4.2 percentage point higher probability** of occurring in a suspenseful state ($p < 0.01$). This advantage is robust to controlling for competitive balance (Elo standard deviation) and holds uniformly across groups of varying team quality.
-
-The European Championship serves as a placebo: applying the same analysis to Euro data produces no statistically significant difference between the two rules ($p = 0.389$), suggesting the effect is specific to the World Cup's institutional context rather than a mechanical property of the rules themselves.
+**Average group-level suspense on the final matchday does not differ significantly between FIFA's goal-difference rule and UEFA's head-to-head rule**, neither in the World Cup (UEFA minus FIFA: -0.004, p = 0.765) nor in the European Championship (+0.017, p = 0.164). The number of actual changes in the qualifying teams does not differ significantly either.
 
 ---
 
@@ -22,7 +18,7 @@ We introduce a binary group-level suspense indicator:
 
 > *A suspenseful moment occurs when a single additional goal in any ongoing group match would change which teams qualify for the knockout stage.*
 
-This is a new concept in the sports economics literature. Unlike existing match-level measures of suspense, surprise, and shock — which capture belief shifts about a single match outcome — our indicator captures how goal events reshape the broader qualification picture across the group.
+All four teams of the group are checked. When third-placed teams can qualify, a goal that changes whether the third is among the best four thirds at that moment also counts. Groups not yet played enter this ranking at 0-0. Full logic: `code/wiki/suspense_check.py` and Appendix A.1 of the paper.
 
 ---
 
@@ -46,27 +42,21 @@ data/out/wiki/men/ Processed matchday-3 datasets (goals and minute-by-minute)
 
 ## Empirical Strategy
 
-The regression stacks FIFA and UEFA observations for each group so that identification comes from within-group variation across rule regimes. We estimate a **goal-level linear probability model (LPM)**:
-
-$$\textit{suspense}_{gmk} = \alpha + \beta\,\textit{FIFA}_{gm} + \gamma\,t_k + \delta\,t_k^2 + \lambda\,\textit{EloDiff}_{gmk} + \mu_y + \varepsilon_{gmk}$$
-
-where $k$ indexes goals within match $m$ of group $g$, $\textit{FIFA}_{gm}$ is a dummy equal to 1 for FIFA-rule observations, $t_k$ is the goal minute, $\textit{EloDiff}_{gmk}$ is the absolute Elo rating difference between the two teams, and $\mu_y$ are year fixed effects. Standard errors are clustered at the group (year $\times$ stage) level.
-
-A second specification adds group-level Elo standard deviation and its interaction with the rule dummy to test whether the FIFA advantage varies with competitive balance — it does not ($p > 0.10$).
+1. **Paired tests** (t-test and Wilcoxon): the same group is ranked under both rules, and mean suspense and qualification count are compared.
+2. **Regressions across the two tournaments** (World Cup under FIFA rules, Euro under UEFA rules): logit for qualification change (M1, M2) and suspense (M4, M5), Poisson for the qualification count (M3), and logit at the minute level (MBM-A, MBM-B), with Elo controls and standard errors clustered by group.
 
 ---
 
 ## Key Results
 
-| | European Championship | World Cup |
+| UEFA minus FIFA, goal level | European Championship | World Cup |
 |---|---|---|
-| Suspense diff (UEFA − FIFA) | −0.015 | **−0.040** |
-| t-test p-value | 0.389 | **0.008** |
-| Wilcoxon p-value | 0.438 | **0.010** |
-| FIFA rule coef (Spec 1) | 0.009 (n.s.) | **0.042\*\*\*** |
+| Suspense | 0.017 | -0.004 |
+| t-test p-value | 0.164 | 0.765 |
+| Wilcoxon p-value | 0.188 | 0.722 |
+| Qualification count | -0.083 | -0.033 |
+| t-test p-value | 0.316 | 0.377 |
 | N groups | 44 | 74 |
-
-FIFA rules generate more suspense in the World Cup across all tests. The effect is both statistically significant and stable over the 90 minutes of play: unlike under UEFA rules — where uncertainty tends to concentrate in the closing stages — FIFA rules keep the qualification race open throughout the match.
 
 ---
 
@@ -74,11 +64,16 @@ FIFA rules generate more suspense in the World Cup across all tests. The effect 
 
 | File | Purpose |
 |---|---|
-| `code/estimation/regression.py` | Main regressions (Spec 1 & 2), goal-level LPM |
-| `code/estimation/regression.do` | Stata replication: descriptive stats, tests, regressions |
-| `code/estimation/tests.ipynb` | Paired t-tests and Wilcoxon signed-rank tests |
-| `code/descriptive stats/summary_stats.ipynb` | Descriptive statistics and figures |
 | `code/wiki/men/` | Data construction notebooks (FIFA and UEFA rules) |
+| `code/merge/merge.ipynb` | Merged regression files |
+| `code/wiki/suspense_check.py` | Suspense indicator. `--apply` writes it, with the corrections of `data_fixes.py`, in the data files |
+| `code/wiki/suspense_recheck.py` | Independent recomputation of every goal row |
+| `code/estimation/suspense_estimates.py` | Tests, correlations and a Python check of the regressions |
+| `code/estimation/make_tables.py` | LaTeX tables and suspense figures of the paper |
+| `code/estimation/regression.do` | Regressions of the paper (Stata), writes `regression.log` |
+| `code/estimation/stata_log.py` | Reads `regression.log` for the tables |
+| `code/descriptive stats/` | Descriptive statistics |
+| `presentation/` | Slides |
 | `paper/tb_football/main.tex` | Paper source |
 
-To run the regression: `python code/estimation/regression.py` from the repo root. Paths are derived automatically from the script location.
+**Order:** notebooks, `merge.ipynb`, `python code/wiki/suspense_check.py --apply`, `python code/wiki/suspense_recheck.py`, `regression.do` (Stata), `python code/estimation/suspense_estimates.py estimates.pkl`, `python code/estimation/make_tables.py estimates.pkl`. The notebooks still contain the first version of the suspense logic, so `--apply` must be run after them (the last cell of `merge.ipynb` does it).
