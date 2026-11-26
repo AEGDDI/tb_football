@@ -74,6 +74,6 @@ data/out/wiki/men/ Processed matchday-3 datasets (goals and minute-by-minute)
 | `code/estimation/stata_log.py` | Reads `regression.log` for the tables |
 | `code/descriptive stats/` | Descriptive statistics |
 | `presentation/` | Slides |
-| `paper/tb_football/main.tex` | Paper source |
+| `paper/main.tex` | Paper source |
 
 **Order:** notebooks, `merge.ipynb`, `python code/wiki/suspense_check.py --apply`, `python code/wiki/suspense_recheck.py`, `regression.do` (Stata), `python code/estimation/suspense_estimates.py estimates.pkl`, `python code/estimation/make_tables.py estimates.pkl`. The notebooks still contain the first version of the suspense logic, so `--apply` must be run after them (the last cell of `merge.ipynb` does it).

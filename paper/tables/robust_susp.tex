@@ -1,0 +1,35 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Robustness of the paired tests of suspense}
+\label{tab:robust_susp}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{World Cup} & \multicolumn{2}{c}{European Championship} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Goal level & Minute level & Goal level & Minute level \\
+\midrule
+Main specification & $-0.004$ & $\phantom{-}0.000$ & $\phantom{-}0.017$ & $\phantom{-}0.029$ \\
+ & $(0.765)$ & $(0.973)$ & $(0.164)$ & $(0.064)$ \\
+ & [74, 13] & [74, 13] & [44, 5] & [44, 5] \\[3pt]
+Unplayed groups: first two matches & $-0.005$ & $-0.004$ & $\phantom{-}0.022$ & $\phantom{-}0.030$ \\
+ & $(0.741)$ & $(0.777)$ & $(0.090)$ & $(0.057)$ \\
+ & [74, 15] & [74, 15] & [44, 6] & [44, 6] \\[3pt]
+Unplayed groups: final results & $-0.004$ & $\phantom{-}0.000$ & $\phantom{-}0.017$ & $\phantom{-}0.029$ \\
+ & $(0.765)$ & $(0.973)$ & $(0.164)$ & $(0.064)$ \\
+ & [74, 13] & [74, 13] & [44, 5] & [44, 5] \\[3pt]
+No third-place ranking & $\phantom{-}0.000$ & $\phantom{-}0.007$ & $\phantom{-}0.017$ & $\phantom{-}0.029$ \\
+ & $(0.999)$ & $(0.652)$ & $(0.164)$ & $(0.064)$ \\
+ & [74, 15] & [74, 15] & [44, 5] & [44, 5] \\[3pt]
+Without six early editions & $-0.009$ & $-0.001$ & $\phantom{-}0.019$ & $\phantom{-}0.034$ \\
+ & $(0.666)$ & $(0.939)$ & $(0.164)$ & $(0.064)$ \\
+ & [54, 12] & [54, 12] & [38, 5] & [38, 5] \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Note:} Mean of the group differences in suspense, UEFA $-$ FIFA, with the $p$-value of the paired t-test in parentheses and, in brackets, the number of groups and the number of groups in which the two rules differ. The main specification counts a goal that changes whether the third-placed team is among the best four thirds, with the final matches of groups not yet played treated as 0--0. Each other row changes one element of the main specification. The six early editions are the 1984, 1988, and 1992 European Championships and the 1986, 1994, and 1998 World Cups.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

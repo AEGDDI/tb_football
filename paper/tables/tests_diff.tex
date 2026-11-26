@@ -1,0 +1,35 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Differences between UEFA and FIFA tie-breaking rules: mean differences and statistical tests}
+\label{tab:tests_diff}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+ & UEFA $-$ FIFA & 95\% CI & $p$ (t-test) & $p$ (Wilcoxon) \\
+\midrule
+\multicolumn{5}{l}{\textbf{European Championship} (44 groups)} \\
+Suspense, goal level & $\phantom{-}0.017$ & $[-0.007,\ 0.040]$ & 0.164 & 0.188 \\
+Suspense, minute level & $\phantom{-}0.029$ & $[-0.002,\ 0.060]$ & 0.064 & 0.125 \\
+Qualification count, goal level & $-0.083$ & $[-0.248,\ 0.082]$ & 0.316 & 0.625 \\
+Qualification count, minute level & $-0.075$ & $[-0.217,\ 0.067]$ & 0.294 & 0.312 \\
+\midrule
+\multicolumn{5}{l}{\textbf{World Cup} (74 groups)} \\
+Suspense, goal level & $-0.004$ & $[-0.034,\ 0.025]$ & 0.765 & 0.722 \\
+Suspense, minute level & $\phantom{-}0.000$ & $[-0.028,\ 0.027]$ & 0.973 & 0.648 \\
+Qualification count, goal level & $-0.033$ & $[-0.106,\ 0.041]$ & 0.377 & 0.534 \\
+Qualification count, minute level & $-0.036$ & $[-0.101,\ 0.030]$ & 0.278 & 0.278 \\
+\midrule
+\multicolumn{5}{l}{\textbf{World Cup vs European Championship} (Welch test on the group differences)} \\
+Suspense, goal level & & & 0.266 & \\
+Suspense, minute level & & & 0.151 & \\
+Qualification count, goal level & & & 0.576 & \\
+Qualification count, minute level & & & 0.618 & \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\small
+\item \textit{Note:} For each group we compute the mean of the variable over its observations under each rule. Reported values are means of the group differences, UEFA $-$ FIFA, with 95\% confidence intervals. The paired t-test and the Wilcoxon signed-rank test (zero differences excluded) test whether the mean difference is zero. The Welch test compares the group differences of the two tournaments, without assuming equal variances.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

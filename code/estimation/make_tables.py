@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import stata_log
 import suspense_estimates as E
 
-T, I = E.ROOT / 'paper/tb_football/tables', E.ROOT / 'paper/tb_football/images'
+T, I = E.ROOT / 'paper/tables', E.ROOT / 'paper/images'
 R = pickle.load(open(sys.argv[1], 'rb'))[None]
 P, Q, C, D = R['P'], stata_log.regs(), R['C'], E.data()   # regressions: Stata log
 NL = {}
@@ -71,16 +71,52 @@ for a, k in ROWS:
     s = put(s, a, [Q[m, k] for m in ('M1', 'M2', 'M3')], False)
 wr('reg_grp.tex', s)
 
-s = rd('tests_diff.tex')
-for lab, v in (('Qualification Count', 'qual_count'), ('Suspense', 'suspense')):
-    it = iter([P[v, 'goals'][c] for c in ('eu', 'wc')])
+def sgn(v):
+    t = f3(v)
+    return t if t[0] == '-' else r'\phantom{-}' + t
 
-    def sub(m):
-        x = next(it)
-        return f"{m[1]}{f3(x['diff'])} & {f3(x['t'])} (t-test), {f3(x['w'])} (Wilcoxon)"
-    s, n = re.subn(rf'({lab}\s*& )[-\d.]+ & [\d.]+ \(t-test\), [\d.]+ \(Wilcoxon\)', sub, s)
-    assert n == 2
-wr('tests_diff.tex', s)
+
+NAME = {'eu': 'European Championship', 'wc': 'World Cup'}
+ROWS3 = (('Suspense, goal level', 'suspense', 'goals'), ('Suspense, minute level', 'suspense', 'mbm'),
+         ('Qualification count, goal level', 'qual_count', 'goals'), ('Qualification count, minute level', 'qual_count', 'mbm'))
+BS = '\\\\'   # LaTeX line end
+L = [r'\begin{table}[H]', r'\centering', r'\small',
+     r'\caption{Differences between UEFA and FIFA tie-breaking rules: mean differences and statistical tests}',
+     r'\label{tab:tests_diff}', r'\begin{threeparttable}', r'\begin{tabular}{lcccc}', r'\toprule',
+     r' & UEFA $-$ FIFA & 95\% CI & $p$ (t-test) & $p$ (Wilcoxon) ' + BS]
+for c in ('eu', 'wc'):
+    L += [r'\midrule', r'\multicolumn{5}{l}{\textbf{' + NAME[c] + '} (' + str(P['suspense', 'goals'][c]['n']) + ' groups)} ' + BS]
+    for lab, v, l in ROWS3:
+        x = P[v, l][c]
+        L.append(f"{lab} & ${sgn(x['diff'])}$ & $[{f3(x['lo'])},\\ {f3(x['hi'])}]$ & {f3(x['t'])} & {f3(x['w'])} " + BS)
+L += [r'\midrule', r'\multicolumn{5}{l}{\textbf{World Cup vs European Championship} (Welch test on the group differences)} ' + BS]
+for lab, v, l in ROWS3:
+    L.append(f"{lab} & & & {f3(P[v, l]['welch'])} & " + BS)
+L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
+      r'\item \textit{Note:} For each group we compute the mean of the variable over its observations under each rule. Reported values are means of the group differences, UEFA $-$ FIFA, with 95\% confidence intervals. The paired t-test and the Wilcoxon signed-rank test (zero differences excluded) test whether the mean difference is zero. The Welch test compares the group differences of the two tournaments, without assuming equal variances.',
+      r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+NL['tests_diff.tex'] = '\r\n'
+wr('tests_diff.tex', '\n'.join(L) + '\n')
+
+B = R['B']
+VAR = (('Main specification', 'main'), ('Unplayed groups: first two matches', 'two'),
+       ('Unplayed groups: final results', 'final'), ('No third-place ranking', 'group'),
+       ('Without six early editions', 'sample'))
+L = [r'\begin{table}[H]', r'\centering', r'\small', r'\caption{Robustness of the paired tests of suspense}', r'\label{tab:robust_susp}',
+     r'\begin{threeparttable}', r'\begin{tabular}{lcccc}', r'\toprule',
+     r' & \multicolumn{2}{c}{World Cup} & \multicolumn{2}{c}{European Championship} ' + BS,
+     r'\cmidrule(lr){2-3}\cmidrule(lr){4-5}', r' & Goal level & Minute level & Goal level & Minute level ' + BS, r'\midrule']
+for lab, k in VAR:
+    a = [B[k][l][c] for c in ('wc', 'eu') for l in ('goals', 'mbm')]
+    L.append(lab + ' & ' + ' & '.join(f"${sgn(x['diff'])}$" for x in a) + ' ' + BS)
+    L.append(' & ' + ' & '.join(f"$({f3(x['t'])})$" for x in a) + ' ' + BS)
+    L.append(' & ' + ' & '.join(f"[{x['n']}, {x['differ']}]" for x in a) + ' ' + BS + '[3pt]')
+L[-1] = L[-1][:-5]
+L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
+      r'\item \textit{Note:} Mean of the group differences in suspense, UEFA $-$ FIFA, with the $p$-value of the paired t-test in parentheses and, in brackets, the number of groups and the number of groups in which the two rules differ. The main specification counts a goal that changes whether the third-placed team is among the best four thirds, with the final matches of groups not yet played treated as 0--0. Each other row changes one element of the main specification. The six early editions are the 1984, 1988, and 1992 European Championships and the 1986, 1994, and 1998 World Cups.',
+      r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+NL['robust_susp.tex'] = '\r\n'
+wr('robust_susp.tex', '\n'.join(L) + '\n')
 
 for fn, l in (('goals_desc.tex', 'goals'), ('mbm_desc.tex', 'mbm')):
     s = rd(fn)

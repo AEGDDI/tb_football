@@ -1,0 +1,14 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+!code/estimation/regression.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+paper/main.pdf
+# Office lock files
+~$*

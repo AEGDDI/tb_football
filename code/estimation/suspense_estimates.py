@@ -38,7 +38,9 @@ def paired(D, v='suspense', level='goals'):
         f, u = (D[c, r, level].groupby(KEY)[v].mean() for r in ('fifa', 'uefa'))
         d = u - f
         nz = d[d.abs() > 1e-12].round(10)
-        out[c] = dict(n=len(d), fifa=f.mean(), uefa=u.mean(), diff=d.mean(), t=stats.ttest_1samp(d, 0).pvalue,
+        h = stats.t.ppf(.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+        out[c] = dict(n=len(d), fifa=f.mean(), uefa=u.mean(), diff=d.mean(), lo=d.mean() - h, hi=d.mean() + h,
+                      t=stats.ttest_1samp(d, 0).pvalue,
                       w=stats.wilcoxon(nz).pvalue, differ=len(nz), up=int((nz < 0).sum()), d=d)
     out['welch'] = stats.ttest_ind(out['wc']['d'], out['eu']['d'], equal_var=False).pvalue
     return out
@@ -76,6 +78,60 @@ def regs(D):
     return res
 
 
+def robustness(D):
+    """Paired tests of suspense under other definitions and samples (UEFA minus FIFA, goal and minute level)."""
+    sys.path.insert(0, str(ROOT / 'code/wiki'))
+    import suspense_check as S
+    import suspense_recheck as K
+
+    def minutes(g, m, v):
+        out = m[KEY + ['match_minute']].copy()
+        out['v'] = 0
+        for k, q in g.groupby(KEY):
+            ix = m.index[(m.year == k[0]) & (m.stage == k[1])]
+            q = q.sort_values('goal_minute', kind='stable')
+            out.loc[ix, 'v'] = [q[q.goal_minute <= x][v].iloc[-1] for x in m.match_minute[ix]]
+        return out
+
+    def test(V, sample=lambda y: y > 0):
+        res = {}
+        for lev in ('goals', 'mbm'):
+            E = {}
+            for c in ('wc', 'eu'):
+                for r in ('fifa', 'uefa'):
+                    x = V[c, r, lev]
+                    E[c, r, lev] = x[sample(x.year)].rename(columns={'v': 'suspense'})
+            res[lev] = paired(E, 'suspense', lev)
+        return res
+
+    out = {}
+    V = {}
+    for c in ('wc', 'eu'):
+        for r in ('fifa', 'uefa'):
+            V[c, r, 'goals'] = D[c, r, 'goals'][KEY + ['goal_minute']].assign(v=D[c, r, 'goals'].suspense.values)
+            V[c, r, 'mbm'] = D[c, r, 'mbm'][KEY + ['match_minute']].assign(v=D[c, r, 'mbm'].suspense.values)
+    out['main'] = test(V)
+    out['sample'] = test(V, lambda y: ~y.isin([1984, 1988, 1992, 1986, 1994, 1998]))
+    for name in ('two', 'final'):
+        W = {}
+        for c in ('wc', 'eu'):
+            for r in ('fifa', 'uefa'):
+                g, _ = K.run(c, r, unplayed=name)
+                g['v'] = g.v.astype(int)
+                W[c, r, 'goals'] = g[KEY + ['goal_minute', 'v']]
+                W[c, r, 'mbm'] = minutes(g, D[c, r, 'mbm'], 'v')
+        out[name] = test(W)
+    W = {}
+    for c in ('wc', 'eu'):
+        for r in ('fifa', 'uefa'):
+            g = S.evaluate_all(c, r)
+            g['v'] = g.susp_g.astype(int)
+            W[c, r, 'goals'] = g[KEY + ['goal_minute', 'v']]
+            W[c, r, 'mbm'] = minutes(g, D[c, r, 'mbm'], 'v')
+    out['group'] = test(W)
+    return out
+
+
 def corr(D, comp, rule, level):
     """Group level: standard deviation of the four Elo ratings, average qualification count, average suspense."""
     m = D[level]
@@ -90,5 +146,6 @@ if __name__ == '__main__':
     for rev in (BASE, None):
         D = data(rev)
         out[rev] = dict(P={(v, l): paired(D, v, l) for v in ('suspense', 'qual_count') for l in ('goals', 'mbm')}, Q=regs(D),
-                        C={(c, r, l): corr(D, c, r, l) for c in ('wc', 'eu') for r in ('fifa', 'uefa') for l in ('goals', 'mbm')})
+                        C={(c, r, l): corr(D, c, r, l) for c in ('wc', 'eu') for r in ('fifa', 'uefa') for l in ('goals', 'mbm')},
+                        B=robustness(D) if rev is None else None)
     pickle.dump(out, open(sys.argv[1], 'wb'))

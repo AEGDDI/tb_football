@@ -103,7 +103,9 @@ def outcome(res, rule, win, thirds):
     return sets
 
 
-def run(comp, rule):
+def run(comp, rule, unplayed='zero'):
+    """unplayed: how groups that have not started their last day enter the third-place ranking:
+    'zero' (both last matches 0-0, the main convention), 'two' (first two matches only), 'final' (final results)."""
     g = pd.read_excel(ROOT / f'data/out/wiki/men/{rule}/{comp}/goals_{comp}_{rule}.xlsx')
     # UEFA file, Euro 2024 Group E: team names sit on other teams' statistics, so take them from the FIFA file
     ref = pd.read_excel(ROOT / f'data/out/wiki/men/fifa/{comp}/goals_{comp}_fifa.xlsx')
@@ -133,8 +135,11 @@ def run(comp, rule):
                 if y2 != y or s2 == st:
                     continue
                 r2 = dict(mm)
-                if start[y2, s2] > start[y, st]:
+                if start[y2, s2] > start[y, st] and unplayed == 'zero':
                     r2.update({p: (0, 0) for p in last[y2, s2][0]})
+                elif start[y2, s2] > start[y, st] and unplayed == 'two':
+                    for p in last[y2, s2][0]:
+                        r2.pop(p)
                 elif start[y2, s2] == start[y, st]:
                     log.append((y, st, 'same kick-off as', s2))
                 ti, full = order(r2, rule, win)
