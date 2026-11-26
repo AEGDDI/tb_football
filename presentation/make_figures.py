@@ -19,14 +19,14 @@ for ax, c in zip(axs, NAME):
 axs[0].set_ylabel('Share of groups with suspense = 1'); axs[0].legend(frameon=False, loc='lower left')
 fig.tight_layout(); fig.savefig(OUT/'suspense_minute.pdf'); plt.close(fig)
 
-fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.1)); D = {}
+fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.6), gridspec_kw={'width_ratios': (1.6, 1)}); D = {}
 for ax, c in zip(axs, NAME):
     g = lambda r: load('goals', c, r).groupby(['year', 'stage']).suspense.mean()
     d = g('fifa') - g('uefa'); D[c] = d; nz = d[d.abs() > 1e-9].sort_values()
     ax.barh([f'{y} {s}' for y, s in nz.index], nz, color=[BLUE if v > 0 else ORANGE for v in nz], height=.62)
-    for k, v in enumerate(nz): ax.text(v + (.015 if v > 0 else -.015), k, f'{v:+.2f}', va='center', ha='left' if v > 0 else 'right', fontsize=10)
-    ax.axvline(0, color='#777777', lw=1); ax.set_xlim(-.55, .75); ax.tick_params(axis='y', length=0, labelsize=10.5); ax.spines['left'].set_visible(False)
-    ax.set_title(f'{NAME[c]}: {len(nz)} of {len(d)} groups differ', loc='left', fontsize=13, weight='bold'); ax.set_xlabel('Mean suspense, FIFA minus UEFA')
+    for k, v in enumerate(nz): ax.text(v + (.02 if v > 0 else -.02), k, f'{v:+.2f}', va='center', ha='left' if v > 0 else 'right', fontsize=12)
+    ax.axvline(0, color='#777777', lw=1); ax.set_xlim(-.75, .8); ax.tick_params(axis='y', length=0, labelsize=12.5); ax.tick_params(axis='x', labelsize=11); ax.spines['left'].set_visible(False)
+    ax.set_title(f"{NAME[c].replace('European Championship', 'Euro')}: {len(nz)} of {len(d)} groups differ", loc='left', fontsize=14, weight='bold'); ax.set_xlabel('Mean suspense, FIFA minus UEFA')
 fig.tight_layout(); fig.savefig(OUT/'group_differences.pdf')
 print('WC gap vs Euro gap, Welch p =', stats.ttest_ind(D['wc'], D['eu'], equal_var=False).pvalue, D['wc'].mean(), D['eu'].mean())
 for c in NAME:

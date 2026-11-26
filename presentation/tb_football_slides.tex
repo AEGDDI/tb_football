@@ -264,7 +264,7 @@ Csat\'o \& Gyimesi (2026) & Simulations, 2026 World Cup & The change in tie-brea
 \item \textbf{A group-level measure of suspense}\\ To the best of our knowledge new in sports economics. It complements match-level suspense, surprise and shock
 \item \textbf{Counterfactual ranking of real groups}\\ The same goals are evaluated under both rules, which keeps teams and results fixed
 \item \textbf{Suspense over time}\\ Goal-level and minute-by-minute data for 118 groups on the decisive matchday
-\item \textbf{Evidence for a current policy choice}\\ FIFA has moved to head-to-head for 2026
+\item \textbf{Evidence for a current policy choice}\\ FIFA has moved to head-to-head for 2026. We find little difference in suspense on the final matchday
 \end{enumerate}
 \end{frame}
 
@@ -377,6 +377,42 @@ Euro groups are stronger at the bottom and more balanced. This comparison mixes 
 \vspace{0.6em}
 \textbf{Example, Group F, Euro 2024.} Turkey vs Czech Republic starts 0--0. One Czech goal would put them above Turkey on points, so \textit{suspense} $=1$.
 \src{Thirds: finished groups at their final result, groups not yet played at 0--0. Two separate programs give the same value in all rows.}
+\end{frame}
+
+\begin{frame}{Why a tie among three teams matters: Group E, World Cup 1998}
+\small
+Minute 0 of the last matchday: Netherlands vs Mexico and Belgium vs South Korea, both 0--0
+\vspace{0.5em}
+
+\centering
+\begin{tabular}{l c c c}
+\toprule
+ & Pts & GD & Goals\\
+\midrule
+Netherlands & 5 & $+5$ & 5\\
+Mexico & 5 & $+2$ & 5\\
+Belgium & 3 & 0 & 2\\
+South Korea & 1 & $-7$ & 1\\
+\bottomrule
+\end{tabular}
+\hspace{1.5em}
+\begin{tabular}{l c c c}
+\toprule
+\multicolumn{4}{l}{\textit{If Belgium score: matches among the three}}\\
+ & Pts & GD & Goals\\
+\midrule
+Mexico & 2 & 0 & 2\\
+Belgium & 2 & 0 & 2\\
+Netherlands & 2 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+\begin{itemize}
+\item All three matches among them are draws: Netherlands 0--0 Belgium, Belgium 2--2 Mexico, Netherlands 0--0 Mexico (current)
+\item \textbf{UEFA:} the Netherlands score fewest goals in these matches and drop to third. Mexico and Belgium qualify, so \textit{suspense} $=1$
+\item \textbf{FIFA:} overall goal difference keeps the Netherlands ($+5$) and Mexico ($+2$) ahead of Belgium ($+1$), so \textit{suspense} $=0$
+\end{itemize}
+\src{Final scores: Netherlands 2--2 Mexico, Belgium 1--1 South Korea. Table as if both matches ended at the current score.}
 \end{frame}
 
 \begin{frame}{Strategy 1: each group under both rules}
@@ -539,7 +575,7 @@ Observations & 607 & 607 & 725 & 725 & 10,833 & 10,833\\
 \item Negative, at most weakly significant ($p=0.082$ in M4, $0.115$ in M5, $0.069$ in MBM-A), not significant with a year trend
 \item The coefficient also contains all other differences between the two tournaments
 \end{itemize}
-\src{Logit, average marginal effects. Standard errors clustered by group in parentheses.}
+\src{Logit, average marginal effects. Standard errors clustered by group in parentheses. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
 \end{frame}
 
 \begin{frame}{Putting the two results together}
