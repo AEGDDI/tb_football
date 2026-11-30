@@ -93,7 +93,7 @@ L += [r'\midrule', r'\multicolumn{5}{l}{\textbf{World Cup vs European Championsh
 for lab, v, l in ROWS3:
     L.append(f"{lab} & & & {f3(P[v, l]['welch'])} & " + BS)
 L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
-      r'\item \textit{Note:} For each group we compute the mean of the variable over its observations under each rule. Reported values are means of the group differences, UEFA $-$ FIFA, with 95\% confidence intervals. The paired t-test and the Wilcoxon signed-rank test (zero differences excluded) test whether the mean difference is zero. The Welch test compares the group differences of the two tournaments, without assuming equal variances.',
+      r'\item \textit{Note:} For each group we compute the mean of the variable over its observations under each rule. Reported values are means of the group differences, UEFA $-$ FIFA, with 95\% confidence intervals. The paired t-test tests whether the mean difference is zero, and the Wilcoxon signed-rank test (zero differences excluded) whether the differences are centred on zero. The Welch test compares the group differences of the two tournaments, without assuming equal variances.',
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
 NL['tests_diff.tex'] = '\r\n'
 wr('tests_diff.tex', '\n'.join(L) + '\n')
