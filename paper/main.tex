@@ -15,7 +15,7 @@
 \usepackage[english]{babel}
 
 
-\title{UEFA vs FIFA Tie Break: Which Creates More Suspense?}
+\title{Head-to-Head or Overall Goal Difference: Which Tie-Breaking Rule Creates More Suspense?}
 \author{Alessandro Di Mattia and Alex Krumer}
 
 \date{}
@@ -29,12 +29,12 @@
 
 \vspace{0.5em}
 
-This version: November 2026 \\
+This version: December 2026 \\
 Date this version was printed: \today
 \end{center}
 
 \begin{abstract}
-This paper studies how tie-breaking rules affect group-level suspense in international football tournaments. We compare the goal-difference criterion used by FIFA in the World Cup with the head-to-head criterion used by UEFA in the European Championship. For that, we construct a binary suspense indicator that equals one when a single goal could change the set of teams qualifying for the knockout stage. Applying both rules to the same groups, we find that average suspense does not differ significantly between the two rules, neither in the World Cup ($p = 0.765$) nor in the European Championship ($p = 0.164$). A logit regression across the two tournaments that controls for competitive balance shows that World Cup goals are less likely to change the set of qualifying teams. However, this gap remains when both tournaments are ranked under the same rule, so it reflects differences between the tournaments and not the tie-breaking rule. The number of actual changes in the set of qualifying teams does not differ significantly between the two rules either. Overall, our results suggest that the choice between goal difference and head-to-head results has a limited effect on group-level suspense on the final matchday.
+This paper studies how tie-breaking rules affect group-level suspense in international football tournaments. We compare the two rules used to rank teams level on points: overall goal difference, used in the FIFA World Cups from 1994 to 2022, and head-to-head results, used in the UEFA European Championships since 1996 and in the 2026 World Cup. For that, we construct a binary suspense indicator that equals one when a single goal could change the set of teams qualifying for the knockout stage, and evaluate it after every goal and every minute of the final matchday in all tournaments with three points for a win (112 groups). Logit regressions that control for competitive balance show that suspense is 13 to 17 percentage points higher under the head-to-head rule ($p = 0.071$ and $p = 0.026$ at the goal level, $p = 0.014$ at the minute level), and that goals are about 8 percentage points more likely to change the set of qualifying teams. These estimates become smaller and mostly insignificant when a year trend is included. Since the head-to-head rule was applied almost only in the European Championship, part of the difference may reflect the tournaments rather than the rule. Ranking the same groups under both rules gives almost the same average suspense.
 \end{abstract}
 
 \noindent \textbf{Keywords:} Consumption of sport, suspense, OR in sports, group stage, football
@@ -59,11 +59,13 @@ The UEFA European Championship also attracts large audiences. Euro 2024 had a cu
 
 Given these stakes, sports organizers should not only increase the number of matches but also design competitions that keep suspense and engagement high. Low-stakes games may reduce interest, while rules that preserve uncertainty, such as tie-breaking rules, can keep fans interested throughout the tournament. Therefore, the way tie-breaking procedures affect suspense matters not only for sporting fairness but also financially, since it affects consumer demand, broadcaster revenues, and sponsor value.
 
-In this paper, we study how different tie-breaking rules affect suspense in international football tournaments. More specifically, we compare the two main approaches used by governing bodies: FIFA's use of overall goal difference and goals scored, and UEFA's use of head-to-head results. We introduce a binary suspense indicator at the group level that captures whether a single goal could change the set of teams qualifying for the knockout stage. To the best of our knowledge, this measure is new in the sports economics literature. Our main result is that average group-level suspense does not differ significantly between the two rules in either tournament. The mean difference between the UEFA and the FIFA rule is $-0.004$ in the World Cup and $+0.017$ in the European Championship, and the rule matters for mean suspense in only 13 of 74 World Cup groups and 5 of 44 European Championship groups. We also find no significant difference in the number of actual changes in the set of qualifying teams.
+In this paper, we study how different tie-breaking rules affect suspense in international football tournaments. More specifically, we compare the two rules used by governing bodies to rank teams level on points: \emph{overall goal difference}, which ranks them by goal difference and goals scored in all group matches, and \emph{head-to-head}, which ranks them by the results of the matches among them. FIFA applied overall goal difference in the World Cups from 1994 to 2022 and switched to head-to-head results for the 2026 World Cup, while UEFA has applied head-to-head results in the European Championship since 1996. We introduce a binary suspense indicator at the group level that captures whether a single goal could change the set of teams qualifying for the knockout stage. To the best of our knowledge, this measure is new in the sports economics literature.
+
+We evaluate the indicator after every goal and every minute of the final matchday in all tournaments with three points for a win: the World Cups from 1994 to 2026 and the European Championships from 1996 to 2024, 112 groups in total, each ranked under the rule it applied. Logit regressions that control for competitive balance show that suspense is 13 to 17 percentage points higher under the head-to-head rule, and that goals are about 8 percentage points more likely to change the set of qualifying teams. These estimates are smaller and mostly insignificant when a year trend is included. Because head-to-head results were applied almost only in the European Championship, part of the difference may reflect the tournaments and not the rule. When we rank the same groups under both rules, average suspense is almost the same.
 
 \vspace{0.5em}
 
-The remainder of the paper is organized as follows. Section~\ref{sec:literature} reviews the related literature. Section~\ref{sec:data} presents the data, and Section~\ref{sec:estimation} describes the methodological framework. Section~\ref{sec:results} reports the results, and Section~\ref{sec:conclusion} concludes. Additional analyses, including correlation tables and suspense trajectories by group type, are reported in the Appendix.
+The remainder of the paper is organized as follows. Section~\ref{sec:literature} reviews the related literature. Section~\ref{sec:data} presents the data, and Section~\ref{sec:estimation} describes the methodological framework. Section~\ref{sec:results} reports the results, and Section~\ref{sec:conclusion} concludes. The Appendix describes the suspense indicator in detail and compares the two rules on the same groups.
 
 \section{Literature Review}
 \label{sec:literature}
@@ -85,31 +87,31 @@ Overall, this literature shows that flawed formats and rules raise not only ethi
 \section{Data}
 \label{sec:data}
 
-Our dataset covers all group-stage matches of the FIFA World Cup and the UEFA European Championship and includes goal-level and minute-by-minute match events. The data were scraped from Wikipedia and cross-checked with official FIFA and UEFA sources. This allowed us to reconstruct how group standings evolved during matches under each tie-breaking criterion and to directly compare the suspense generated by the two systems.
+Our dataset covers the group stage of the FIFA World Cup and the UEFA European Championship and includes goal-level and minute-by-minute match events. The data were scraped from Wikipedia and cross-checked with official FIFA and UEFA sources. This allowed us to reconstruct how group standings evolved during the final matchday under each tie-breaking rule.
 
-For the FIFA World Cup, we collected data from the 1986 to the 2022 editions. From 1986 to 1994 there were six groups (Groups A to F), and from 1998 onwards eight groups, each with four teams. In the six-group format, the top two teams of each group and the four best third-placed teams advanced to the knockout stage, whereas in the eight-group format only the top two teams of each group qualified. For the final matchday, our dataset includes 381 goals and 6{,}789 minute-by-minute observations.
+We use all tournaments with three points for a win: the World Cups from 1994 to 2026 and the European Championships from 1996 to 2024. Three points for a win were introduced in the World Cup in 1994 and in the European Championship in 1996. The points system changes the incentives of teams and the standings that are possible before the final matchday, so tournaments with two points for a win are not directly comparable. The European Championship in 1996 is also the first edition with head-to-head results as the first tie-breaker, so our sample starts when both rules were in use.
 
-For the European Championship, we collected data from 1984 to 2024. The first three editions in our sample had two groups (Group 1 and Group 2), the editions from 1996 to 2012 had four groups (Groups A to D), and the editions from 2016 onwards had six groups (Groups A to F). As in the World Cup, in the six-group format the top two teams and the four best third-placed teams qualify for the next round. For the final matchday, we recorded 226 goals and 4{,}044 minute-by-minute observations.
+\paragraph{Tie-breaking rules.} Each group is ranked under the rule its tournament applied. The World Cups from 1994 to 2022 ranked teams level on points by overall goal difference, then by goals scored, and only then by head-to-head results \citep[e.g.,][]{fifa2022regulations}. The European Championships since 1996 rank them first by the results of the matches among them (points, goal difference, and goals scored in these matches), and only then by overall goal difference \citep{uefa2003euro96, uefa2005regulations, uefa2022regulations}. For the 2026 World Cup, FIFA switched to the head-to-head rule \citep{fifa2026regulations}. Our sample therefore has 62 groups ranked by overall goal difference (World Cups 1994--2022) and 50 groups ranked by head-to-head results (European Championships 1996--2024 and the 2026 World Cup).
 
-In both competitions, teams received two points for a win until 1992 and three points from 1994 onwards. A draw was worth one point and a loss zero points in all editions. The order of FIFA's main criteria, with overall goal difference first, is the same in all World Cups for which we could consult the regulations or other sources \citep[e.g.,][]{fifa2022regulations}. UEFA has ranked teams level on points by head-to-head results since 1996, when this replaced goal difference \citep{uefa2003euro96, uefa2005regulations, uefa2022regulations}. We apply one fixed version of each rule to all editions. This follows \citet{berker2014tie}, who applies the Euro 2012 and the 2010 World Cup regulations to the groups of earlier tournaments. This choice does not affect our results. Suspense and the qualification count are the same under both rules in the 1984, 1988, and 1992 European Championships, and the conclusions do not change when these editions and the 1986, 1994, and 1998 World Cups are excluded. Our analysis focuses on the third and final matchday of the group stage, when the two matches of each group are played simultaneously and qualification is decided.
+\paragraph{Formats.} In the World Cup, the 1994 edition had six groups of four teams, in which the top two teams of each group and the four best third-placed teams qualified. From 1998 to 2022 there were eight groups, and only the top two teams of each group qualified. The 2026 World Cup had 48 teams in twelve groups, and the top two teams of each group and the eight best of the twelve third-placed teams qualified. The European Championships from 1996 to 2012 had four groups, from which the top two teams qualified, and the editions from 2016 onwards had six groups, from which the top two teams and the four best third-placed teams qualified. A win was worth three points, a draw one point, and a loss zero points in all editions. For the final matchday, our dataset includes 320 goals in the groups ranked by overall goal difference and 266 goals in the groups ranked by head-to-head results, and 10{,}310 minute-by-minute observations in total. Our analysis focuses on the third and final matchday of the group stage, when the two matches of each group are played simultaneously and qualification is decided.
 
 
 \subsection{Data Collection}
 
-For every match in both competitions, we collected the following information:
+For every match, we collected the following information:
 
 \begin{itemize}
     \item \textbf{Goals scored}: including the scoring team, exact minute, and the evolving scoreline.
     \item \textbf{Team Elo ratings}: Elo ratings as of the day before each tournament began, retrieved from \url{https://www.international-football.net/}.
 \end{itemize}
 
-We used the goal data to reconstruct the group standings after each goal under both the FIFA and the UEFA tie-breaking criteria. Elo ratings are used to measure competitive balance at the group and the match level, as described in Section~\ref{sec:results}. The minute-by-minute dataset has one observation per group and minute, from kick-off (minute 0) to minute 90, except for groups in which at least one goal was scored in stoppage time, where observations extend beyond minute 90.
+We used the goal data to reconstruct the group standings after each goal under both tie-breaking rules. For the 2026 World Cup, which was played in three time zones, kick-off times are converted to UTC to order the final matchdays of the different groups. The standings we compute reproduce the published final tables of all twelve 2026 groups and the published ranking of the twelve third-placed teams. Elo ratings are used to measure competitive balance at the group and the match level, as described in Section~\ref{sec:results}. The minute-by-minute dataset has one observation per group and minute, from kick-off (minute 0) to minute 90, except for groups in which at least one goal was scored in stoppage time, where observations extend beyond minute 90.
 
 
 \section{Methodological Framework}
 \label{sec:estimation}
 
-Our main contribution is a \textit{binary suspense indicator} at the group level that captures whether a single goal could change the set of teams qualifying for the knockout stage. In other words, a moment is suspenseful when one additional goal by any of the four teams, in either of the two matches of the group, would change which teams advance. When third-placed teams can qualify, a goal also counts if it changes whether the third-placed team is among the best four thirds at that moment. For this ranking, groups that have already finished enter with their final result, and the final matches of groups that have not yet been played are treated as 0--0, as at kick-off. We evaluate the indicator in two ways:
+Our main contribution is a \textit{binary suspense indicator} at the group level that captures whether a single goal could change the set of teams qualifying for the knockout stage. In other words, a moment is suspenseful when one additional goal by any of the four teams, in either of the two matches of the group, would change which teams advance. When third-placed teams can qualify, a goal also counts if it changes whether the third-placed team is among the best third-placed teams at that moment. For this ranking, groups that have already finished enter with their final result, and the final matches of groups that have not yet been played are treated as 0--0, as at kick-off. We evaluate the indicator in two ways:
 
 \begin{itemize}
     \item \textbf{After each goal scored}, by updating the group standings with the current match results.
@@ -122,11 +124,11 @@ For example, in Group F of Euro 2024, Portugal and Turkey were in the qualifying
 
 Another example comes from Group A of Euro 2024. On the final matchday, Hungary scored in the 100th minute against Scotland and won 1--0. This goal put Hungary on 3 points with a goal difference of $-3$, which made them one of the best third-placed teams at that moment and therefore a potential qualifier for the knockout stage. Since suspense is evaluated on the basis of the uncertainty during the match, and not on the results of groups played later, this goal is classified as a suspenseful moment.
 
-Group~E of the 2022 FIFA World Cup, with Spain, Germany, Japan, and Costa Rica, illustrates the \textit{qual\_count} variable. Before the final matchday, Spain and Japan held the two qualifying positions, while Germany and Costa Rica were outside these positions but could still qualify. Since the two matches, Spain vs.\ Japan and Costa Rica vs.\ Germany, were played simultaneously, the set of qualifying teams changed four times under the FIFA rule. Germany's goal in minute~10 moved them above Japan into second place. Japan's equaliser against Spain in minute~48 brought them back into a qualifying position and moved Germany out. Costa Rica's goal in minute~70 put Costa Rica and Japan in the two qualifying positions, and Germany's equaliser in minute~73 changed the set again. In the end, Japan and Spain qualified, but only after \textit{qual\_count} had reached four. Under the UEFA rule, the same goals would have changed the set five times. This example shows that the tie-breaking rule affects which teams are in a qualifying position during play, and that the FIFA rule does not give more changes in every group.
+Group~E of the 2022 FIFA World Cup, with Spain, Germany, Japan, and Costa Rica, illustrates the \textit{qual\_count} variable. Before the final matchday, Spain and Japan held the two qualifying positions, while Germany and Costa Rica were outside these positions but could still qualify. Since the two matches, Spain vs.\ Japan and Costa Rica vs.\ Germany, were played simultaneously, the set of qualifying teams changed four times under the overall goal difference rule. Germany's goal in minute~10 moved them above Japan into second place. Japan's equaliser against Spain in minute~48 brought them back into a qualifying position and moved Germany out. Costa Rica's goal in minute~70 put Costa Rica and Japan in the two qualifying positions, and Germany's equaliser in minute~73 changed the set again. In the end, Japan and Spain qualified, but only after \textit{qual\_count} had reached four. Under the head-to-head rule, the same goals would have changed the set five times.
 
-Group~E of the 1998 FIFA World Cup shows why the two rules can give a different value. At kick-off of the final matchday, with the Netherlands playing Mexico and Belgium playing South Korea, the Netherlands and Mexico had 5 points each (goal difference $+5$ and $+2$) and Belgium had 3 points (goal difference 0), counting both matches as 0--0. If Belgium scored, the Netherlands, Mexico, and Belgium would all have 5 points. Under the UEFA rule, the three teams are ranked by the matches among them. These were all draws (Netherlands 0--0 Belgium, Belgium 2--2 Mexico, and the current Netherlands 0--0 Mexico), so the three teams are level on points and goal difference in these matches, and the Netherlands, with no goals scored, drop to third. A single goal by Belgium would therefore replace the Netherlands with Belgium, and suspense equals 1. Under the FIFA rule, overall goal difference keeps the Netherlands ($+5$) and Mexico ($+2$) ahead of Belgium ($+1$), no single goal changes the qualifying teams, and suspense equals 0.
+Group~E of the 1998 FIFA World Cup shows why the two rules can give a different value. At kick-off of the final matchday, with the Netherlands playing Mexico and Belgium playing South Korea, the Netherlands and Mexico had 5 points each (goal difference $+5$ and $+2$) and Belgium had 3 points (goal difference 0), counting both matches as 0--0. If Belgium scored, the Netherlands, Mexico, and Belgium would all have 5 points. Under the head-to-head rule, the three teams are ranked by the matches among them. These were all draws (Netherlands 0--0 Belgium, Belgium 2--2 Mexico, and the current Netherlands 0--0 Mexico), so the three teams are level on points and goal difference in these matches, and the Netherlands, with no goals scored, drop to third. A single goal by Belgium would therefore replace the Netherlands with Belgium, and suspense equals 1. Under the overall goal difference rule, the Netherlands ($+5$) and Mexico ($+2$) stay ahead of Belgium ($+1$), no single goal changes the qualifying teams, and suspense equals 0.
 
-The full logic of the suspense indicator, covering all specific cases under both FIFA and UEFA rules, is described in Appendix~\ref{sec:suspense-criteria}.
+The full logic of the suspense indicator, covering all specific cases under both rules, is described in Appendix~\ref{sec:suspense-criteria}.
 
 
 \section{Results}
@@ -134,103 +136,91 @@ The full logic of the suspense indicator, covering all specific cases under both
 
 \subsection{Descriptive Statistics}
 
+Table~\ref{tab:desc_stats_goals} reports descriptive statistics for the goal-level dataset and compares the groups ranked by overall goal difference with the groups ranked by head-to-head results. The first sample includes 320 goals in the 62 groups of the World Cups from 1994 to 2022, and the second 266 goals in the groups of the European Championships from 1996 to 2024 and of the 2026 World Cup (one of the 50 groups had no goal on the final matchday). The averages of the main outcome variables show a consistent pattern: \textit{qual.\ changed} is 0.18 under overall goal difference and 0.27 under head-to-head results, \textit{qual.\ count} is 0.69 and 1.06, and \textit{suspense} is 0.47 and 0.62, respectively. The strongest team of the group has a similar Elo rating in the two samples (1995 and 1994 on average), while the other three teams are stronger on average in the groups ranked by head-to-head results.
 
-Table~\ref{tab:desc_stats_goals} reports descriptive statistics for the goal-level dataset and compares World Cup groups, which use FIFA tie-breaking rules, with European Championship groups, which use UEFA rules. The World Cup sample includes 381 goals in 74 groups, and the European Championship sample includes 226 goals in 44 groups. The averages of the main outcome variables show a consistent pattern: \textit{qual.\ changed} is 0.19 in the World Cup and 0.29 in the European Championship, \textit{qual.\ count} is 0.72 and 1.12, and \textit{suspense} is 0.47 and 0.64, respectively. In all three cases, the averages are higher in the European Championship. European Championship teams are also slightly stronger on average, with a mean Elo rating of the top-ranked team in each group of 1998, compared to 1988 in the World Cup.
-
-Table~\ref{tab:desc_stats_mbm} reports the same comparison for the minute-by-minute dataset (6{,}789 World Cup and 4{,}044 European Championship group minutes). The pattern is the same: \textit{qual.\ changed} is 0.15 in the World Cup and 0.24 in the European Championship, \textit{qual.\ count} is 0.48 and 0.69, and \textit{suspense} is 0.56 and 0.74.
+Table~\ref{tab:desc_stats_mbm} reports the same comparison for the minute-by-minute dataset (5{,}693 and 4{,}617 group minutes). The pattern is the same: \textit{qual.\ changed} is 0.14 under overall goal difference and 0.24 under head-to-head results, \textit{qual.\ count} is 0.45 and 0.68, and \textit{suspense} is 0.57 and 0.72.
 
 \input{tables/goals_desc}
 \input{tables/mbm_desc}
 
 
-\subsection{Statistical Tests}
-
-Table~\ref{tab:tests_diff} reports paired t-tests and Wilcoxon signed-rank tests that compare the group-level mean suspense and mean qualification count under the two rules for all 74 World Cup groups and all 44 European Championship groups. In the World Cup, mean suspense is 0.536 under the UEFA rule and 0.540 under the FIFA rule, and the difference is not significant ($p=0.765$ in the t-test and $p=0.722$ in the Wilcoxon test). The number of actual changes in the set of qualifying teams does not differ significantly either ($p=0.377$). In other words, the tie-breaking rule affects neither the \textit{potential} nor the \textit{actual} changes in qualification on average.
-
-In the European Championship, mean suspense is 0.693 under the UEFA rule and 0.676 under the FIFA rule. Neither suspense nor the number of qualification changes differs significantly between the two rules ($p=0.164$ and $p=0.316$, respectively). At the minute level, the mean difference in suspense is $-0.001$ in the World Cup ($p=0.973$) and $+0.029$ in the European Championship ($p=0.064$). The 95\% confidence intervals show that any average effect of the rule is small: $[-0.034,\ 0.025]$ in the World Cup and $[-0.007,\ 0.040]$ in the European Championship at the goal level, compared with a mean suspense of about 0.54 and 0.68. The Welch tests in the last panel of Table~\ref{tab:tests_diff} show that the difference between the two rules does not differ significantly between the two tournaments. Table~\ref{tab:robust_susp} in Appendix~\ref{sec:suspense-criteria} shows that these results do not depend on how suspense is defined or on the editions included.
-
-\input{tables/tests_diff}
-
-
-
-\subsection{Suspense over Time}
-
-
-Figure~\ref{fig:gls_dist} shows that the distribution of goals over time is broadly similar in the two competitions. In both tournaments, goals are most frequent around the 20th to 30th minute and between the 45th and 55th minute. Differences appear toward the end of matches. In the European Championship there is a clear peak between the 80th and 85th minute, while in the World Cup goals are spread more evenly between the 80th and 90th minute. Overall, World Cup goals are more evenly distributed over the full 100 minutes of play, whereas European Championship goals are more concentrated in specific intervals.
-
-\begin{figure}[H]
-    \centering
-\includegraphics[width=1\textwidth]{images/gls_dist.png}
-    \caption{Distribution of goals by minute in the European Championship and the World Cup.}
-    \label{fig:gls_dist}
-\end{figure}
-
-Figures~\ref{fig:susp_minute_wc} and~\ref{fig:susp_minute_eu} show the average suspense per minute under each rule for the World Cup and the European Championship, respectively. In the World Cup, the two lines are close. Suspense is slightly higher under UEFA rules in the first half hour (by 0.016 on average) and slightly higher under FIFA rules in the last half hour (by 0.024 on average), and the gap never exceeds 0.041. In the European Championship, suspense under UEFA rules is never below suspense under FIFA rules, and the gap falls from 0.052 in the first half hour to 0.013 in the last half hour. The gap between the two rules does not differ significantly between the two tournaments (Welch test on group-level differences, $p = 0.266$).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\textwidth]{images/susp_minute_wc.png}
-    \caption{Average suspense per minute under FIFA and UEFA rules, World Cup.}
-    \label{fig:susp_minute_wc}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\textwidth]{images/susp_minute_eu.png}
-    \caption{Average suspense per minute under FIFA and UEFA rules, European Championship.}
-    \label{fig:susp_minute_eu}
-\end{figure}
-
-\citet{csato2023avoid} uses theoretical arguments and simulations based on the 2022/23 UEFA Nations League to show that ranking goal difference (FIFA) above head-to-head results (UEFA) lowers the chance that a team has a fixed position before the last round. Our measure is different, since it captures whether one more goal during the last round would change the set of qualifying teams. The higher suspense under the FIFA rule late in World Cup matches goes in the same direction, but it is small, and we find no significant difference on average. Suspense trajectories by group type for both tournaments are reported in Appendix~\ref{app:wc_trajectories} and Appendix~\ref{app:euro_trajectories}.
-
-
-
-
-
 \subsection{Regression Analysis}
 
-We estimate seven models to test whether the FIFA rule is associated with more frequent qualification changes and higher suspense after controlling for competitive balance. For all logit models, we report average marginal effects (AME) with standard errors clustered at the group (year~$\times$~stage) level. Models with match-level Elo controls (Models~1 and 4) use the 607 goals only, since match-level Elo is not defined for the initial state of each group. Models with group-level Elo ranks (Models~2 and 5) also include the 118 initial-state observations, one per group at kick-off, which gives 725 observations.
+We estimate seven models to test whether the head-to-head rule is associated with more frequent qualification changes and higher suspense after controlling for competitive balance. The variable of interest is \textit{H2H\_rule}, which equals 1 for groups ranked by head-to-head results and 0 for groups ranked by overall goal difference. For all logit models, we report average marginal effects (AME) with standard errors clustered at the group (year~$\times$~stage) level. The goal-level logit models use the 586 goals of the final matchday.
 
 \paragraph{Model 1: Logit for qualification change, match-level Elo (Table~\ref{tab:reg_grp}).}
 The unit of observation is a goal $k$ in group $g$. The dependent variable is \textit{qual\_changed}, a binary indicator equal to~1 when the set of qualifying teams changes from one goal to the next:
 \[
 \Pr(\textit{qual\_changed}_{gk} = 1)
-  = \Lambda\!\left(\alpha + \beta\,\textit{FIFA\_rule}_g
+  = \Lambda\!\left(\alpha + \beta\,\textit{H2H\_rule}_g
   + \gamma_1\,\textit{elo\_fav}_{gk} + \gamma_2\,\textit{elo\_und}_{gk}\right)
 \]
-where $\Lambda(\cdot)$ is the logistic CDF, and \textit{elo\_fav} and \textit{elo\_und} are the Elo ratings of the stronger and the weaker team in the match, respectively.
+where $\Lambda(\cdot)$ is the logistic CDF, and \textit{elo\_fav} and \textit{elo\_und} are the Elo ratings of the stronger and the weaker team in the match of the goal, respectively.
 
 \paragraph{Model 2: Logit for qualification change, group-level Elo ranks (Table~\ref{tab:reg_grp}).}
 We replace the match-level Elo controls with the four group-level Elo ranks (\textit{elo1st} to \textit{elo4th}, from highest to lowest within the group), which describe the competitive balance of the whole group rather than of the specific match:
 \[
 \Pr(\textit{qual\_changed}_{gk} = 1)
-  = \Lambda\!\left(\alpha + \beta\,\textit{FIFA\_rule}_g
+  = \Lambda\!\left(\alpha + \beta\,\textit{H2H\_rule}_g
   + \sum_{r=1}^{4} \gamma_r\,\textit{elo}^{(r)}_g\right)
 \]
 
 \paragraph{Model 3: Poisson for qualification count (Table~\ref{tab:reg_grp}).}
-We collapse the data to one observation per group using the maximum value of \textit{qual\_count}, which is the cumulative number of times the set of qualifying teams changed within a group, and estimate a Poisson regression with robust standard errors:
+We collapse the data to one observation per group using the maximum value of \textit{qual\_count}, which is the cumulative number of times the set of qualifying teams changed within a group, and estimate a Poisson regression with heteroskedasticity-robust standard errors on the 112 groups:
 \[
 \mathbb{E}[\textit{qual\_count}_g]
-  = \exp\!\left(\alpha + \beta\,\textit{FIFA\_rule}_g
+  = \exp\!\left(\alpha + \beta\,\textit{H2H\_rule}_g
   + \sum_{r=1}^{4} \gamma_r\,\textit{elo}^{(r)}_g\right)
 \]
 
 \paragraph{Models 4 and 5: Logit for suspense, goal level (Table~\ref{tab:reg_susp}).}
-To test whether the FIFA rule is associated with higher suspense at the moment of each goal, we re-estimate the logit models with \textit{suspense} instead of \textit{qual\_changed} as the dependent variable, using the same goal-level dataset. Model~4 includes match-level Elo controls (\textit{elo\_fav}, \textit{elo\_und}), and Model~5 includes group-level Elo ranks (\textit{elo1st} to \textit{elo4th}).
+To test whether the head-to-head rule is associated with higher suspense at the moment of each goal, we re-estimate the logit models with \textit{suspense} instead of \textit{qual\_changed} as the dependent variable, using the same goals. Model~4 includes match-level Elo controls (\textit{elo\_fav}, \textit{elo\_und}), and Model~5 includes group-level Elo ranks (\textit{elo1st} to \textit{elo4th}).
 
 \paragraph{MBM models: Logit for suspense and qualification change (Table~\ref{tab:reg_mbm}).}
-At the minute-by-minute level, we estimate two logit models with group-level Elo controls (\textit{elo1st} to \textit{elo4th}). In MBM-A the dependent variable is the binary \textit{suspense} indicator. In MBM-B it is \textit{qual\_changed}, which at each minute takes the value of the last goal, so it tests whether the FIFA rule is associated with the share of minutes in which the last goal changed the set of qualifying teams.
+At the minute-by-minute level, we estimate two logit models with group-level Elo controls (\textit{elo1st} to \textit{elo4th}) on the 10{,}310 group minutes. In MBM-A the dependent variable is the binary \textit{suspense} indicator. In MBM-B it is \textit{qual\_changed}, which at each minute takes the value of the last goal, so it tests whether the head-to-head rule is associated with the share of minutes in which the last goal changed the set of qualifying teams.
 
-Table~\ref{tab:reg_grp} reports the estimates of Models~1 to 3. The coefficient on \textit{FIFA\_rule} is negative in all specifications. World Cup goals are on average 9.7 percentage points less likely to change the set of qualifying teams than European Championship goals (Model~1, $p = 0.044$, $N = 607$). The sign is the same in Model~2 ($-6.5$ pp, $p = 0.145$, $N = 725$) and in the Poisson model for the qualification count (Model~3, coefficient $-0.33$, $p = 0.175$). MBM-B in Table~\ref{tab:reg_mbm} confirms this result at the minute level: the share of minutes in which the last goal changed the set of qualifying teams is 10.3 percentage points lower in the World Cup ($p = 0.034$), with similar results under the 3-points rule ($-0.105$, $p = 0.021$) and in the Elo common support sample ($-0.083$, $p = 0.082$).
+\vspace{0.5em}
 
-The estimates are less precise when the dependent variable is \textit{suspense}, which indicates that one more goal \textit{would} change the set of qualifying teams. Table~\ref{tab:reg_susp} shows that the FIFA\_rule coefficient in Models~4 and 5 is negative and at most weakly significant ($-0.127$, $p = 0.082$ in Model~4; $-0.114$, $p = 0.115$ in Model~5). The same holds for MBM-A ($-0.134$, $p = 0.069$). With a year trend, none of the three is significant at the 10\% level. These regressions compare World Cup groups under the FIFA rule with European Championship groups under the UEFA rule, so the coefficient also captures other differences between the tournaments. Under the UEFA rule, 17.6\% of World Cup goals and 29.2\% of European Championship goals change the set of qualifying teams. Under the FIFA rule, the shares are 19.2\% and 31.0\%. Thus, World Cup goals are less likely to change the set under either rule, while within each tournament the share is slightly higher under the FIFA rule. The same is true for suspense, which is 1 after 45.7\% of World Cup goals and 63.7\% of European Championship goals under the UEFA rule, and after 47.2\% and 61.9\% under the FIFA rule. The negative coefficients therefore reflect the tournament and not the tie-breaking rule.
+Each table reports the main specification and a specification with a linear year trend (Panel~A), and four robustness checks with the year trend (Panel~B): the groups in which two teams qualify, the groups in which the third-placed team qualifies at that moment, the groups whose Elo ratings lie within the range of both rules (Elo common support), and the sample without the 2026 World Cup.
 
-The results differ between the 2-points and the 3-points periods. Under the old 2-points system (years $\le 1992$), the FIFA rule is associated with \textit{more} changes in the set of qualifying teams: $+0.290$ in MBM-B ($p = 0.040$), with positive but imprecise estimates in Models~1 to 3. For suspense, the estimate is positive and significant in Model~5 ($+0.531$, $p = 0.036$) and MBM-A ($+0.680$, $p = 0.003$), but close to zero in Model~4 ($+0.016$, $p = 0.931$). Under the 3-points system (years $> 1992$), the sign becomes negative in all models ($-0.105$ in MBM-B, $p = 0.021$), and the suspense estimates are not significant. These estimates also compare the two tournaments, and the first period includes only 12 World Cup and 6 European Championship groups, so we do not interpret the change in sign as an effect of the rule. Robustness checks are reported in the same tables.
+\paragraph{Suspense.} Table~\ref{tab:reg_susp} shows that the head-to-head rule is associated with higher suspense. Under the head-to-head rule, a goal is followed by a suspenseful moment with a probability that is 13.4 percentage points higher in Model~4 ($p = 0.071$) and 16.4 percentage points higher in Model~5 ($p = 0.026$), compared with a mean of 0.47 under overall goal difference. MBM-A in Table~\ref{tab:reg_mbm} confirms this at the minute level: the share of suspenseful minutes is 16.9 percentage points higher under the head-to-head rule ($p = 0.014$). With a year trend, the estimates fall to 8.5 (Model~4), 8.4 (Model~5), and 11.3 percentage points (MBM-A), and none of them is significant ($p = 0.267$, $0.293$, and $0.143$). In Panel~B, eleven of the twelve estimates are positive (the exception is MBM-A in the small sample of minutes in which the third-placed team qualifies), but only one is significant: the minutes of groups in which two teams qualify (MBM-A, $+0.191$, $p = 0.019$).
+
+\paragraph{Qualification changes.} Table~\ref{tab:reg_grp} reports Models~1 to 3. Under the head-to-head rule, goals are 8.4 percentage points more likely to change the set of qualifying teams in both Model~1 ($p = 0.065$) and Model~2 ($p = 0.086$), and the number of changes per group is higher in the Poisson model (Model~3, coefficient $0.40$, $p = 0.084$). With a year trend, the three estimates are smaller and not significant. At the minute level, MBM-B shows that the share of minutes in which the last goal changed the set of qualifying teams is 10.3 percentage points higher under the head-to-head rule ($p = 0.015$). This is the only estimate that remains significant with a year trend ($+0.085$, $p = 0.046$), in the Elo common support sample ($+0.094$, $p = 0.028$), and without the 2026 World Cup ($+0.105$, $p = 0.021$).
 
 \input{tables/reg_grp}
 \input{tables/reg_susp}
 \input{tables/reg_mbm}
+
+
+\subsection{Suspense over Time}
+
+Figure~\ref{fig:gls_dist} shows that the distribution of goals over the final matchday is broadly similar under the two rules. In both samples, goals are most frequent just after half-time, between the 45th and the 50th minute, and the mean goal minute is 52 under both rules.
+
+\begin{figure}[H]
+    \centering
+\includegraphics[width=1\textwidth]{images/gls_dist.png}
+    \caption{Distribution of goals by minute on the final matchday, groups ranked by overall goal difference and by head-to-head results.}
+    \label{fig:gls_dist}
+\end{figure}
+
+Figure~\ref{fig:susp_rule} shows the average suspense per minute under the rule each group applied. Suspense decreases during the final matchday under both rules, as matches approach their end and qualification is settled. It is higher under the head-to-head rule at every minute: at kick-off it is 0.84 under the head-to-head rule and 0.69 under overall goal difference, and at minute 90 it is 0.56 and 0.44. The gap is 0.13 in the first half hour, 0.13 in the second, and 0.19 in the last.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/susp_rule.png}
+    \caption{Average suspense per minute on the final matchday, under the rule applied by each group.}
+    \label{fig:susp_rule}
+\end{figure}
+
+
+\subsection{Rule or Tournament?}
+\label{sec:rule_or_tournament}
+
+The head-to-head rule was applied in all European Championships and in only one World Cup. The regressions control for the Elo ratings of the teams and, in Panel~A, for a year trend, but they cannot fully separate the rule from other differences between the two tournaments, such as the size of the tournament and the share of third-placed teams that qualify. The 2026 World Cup, the only World Cup ranked by head-to-head results, lies in between: suspense is 1 after 58.1\% of its goals, compared with 47.5\% in the World Cups from 1994 to 2022 and 63.5\% in the European Championships.
+
+Appendix~\ref{app:same_groups} provides a complementary comparison that holds the tournament fixed. We rank every group under both rules, with the same goals, and compare the two values of suspense group by group. This comparison assumes that teams would have scored the same goals under the other rule. Under this assumption, average suspense is almost the same under the two rules: the mean difference is $0.000$ in the World Cup ($p = 0.999$, 74 groups) and $+0.019$ in the European Championship ($p = 0.164$, 38 groups), and the two rules give different values of mean suspense in only 13 World Cup and 5 European Championship groups. Together with the sensitivity of the regression estimates to the year trend, this suggests that a large part of the difference in Tables~\ref{tab:reg_grp} to~\ref{tab:reg_mbm} reflects the tournaments in which each rule was applied rather than the rule itself.
+
+\citet{csato2023avoid} uses theoretical arguments and simulations based on the 2022/23 UEFA Nations League to show that ranking overall goal difference above head-to-head results lowers the chance that a team has a fixed position before the last round. Our measure is different, since it captures whether one more goal during the last round would change the set of qualifying teams, and our data do not show lower suspense under the head-to-head rule.
 
 
 \section{Conclusion}
@@ -238,11 +228,11 @@ The results differ between the 2-points and the 3-points periods. Under the old 
 
 This paper studies how different tie-breaking criteria affect suspense in international football tournaments. Tie-breaking rules are not just technical details. They may affect how attractive games are, with possible consequences for revenues, stadium attendance, and viewership. By choosing one criterion over another, governing bodies implicitly decide how much uncertainty remains during the group stage.
 
-We compared the two main approaches in international football: the FIFA rule, which ranks goal difference first, and the UEFA rule, which ranks head-to-head results first. Our analysis combines two approaches. Paired tests within groups show that applying the two rules to the same group gives no significant difference in average suspense, neither in the World Cup ($p = 0.765$) nor in the European Championship ($p = 0.164$). A regression across the two tournaments that controls for competitive balance shows that World Cup goals are less likely to change the set of qualifying teams than European Championship goals. However, this gap remains when both tournaments are ranked under the same rule, so it reflects differences between the tournaments and not the tie-breaking rule.
+We compared the two rules used in international football: overall goal difference, which ranks teams level on points by goal difference and goals scored in all matches, and head-to-head, which ranks them by the matches among them. Using all World Cups and European Championships with three points for a win, each ranked under the rule it applied, logit regressions that control for competitive balance show that the head-to-head rule is associated with higher suspense, by 13 to 17 percentage points, and with more frequent changes in the set of qualifying teams. These estimates are smaller and mostly not significant when a year trend is included.
 
-The rule matters for mean suspense in only 13 of 74 World Cup groups and 5 of 44 European Championship groups, and in the World Cup the differences go in both directions. Our tests cannot exclude small effects, and the sample of European Championship groups is smaller. We also hold the goals fixed, so we do not capture that teams may play differently under another rule.
+Two features of the data limit the interpretation of these estimates. First, the head-to-head rule was applied almost only in the European Championship, so the regressions partly compare tournaments. Second, when the same groups are ranked under both rules, average suspense is almost the same. This comparison holds the goals fixed, so it does not capture that teams may play differently under another rule.
 
-Overall, our results suggest that the choice of tie-breaking criterion has a limited effect on the suspense experienced by the audience on the final matchday. The argument that goal difference keeps qualification open for longer is not supported by our data on average. This is relevant since FIFA has replaced goal difference with head-to-head results as the primary tie-breaker for the 2026 World Cup \citep{csato2026match}. Our evidence does not indicate that this change by itself reduces group-level suspense on the final matchday, although it may affect the incentives of teams in other ways \citep{csato2023avoid, csato2026match}. Governing bodies that want to increase suspense may therefore gain more from other features of the tournament, such as the format.
+Overall, our results do not support the argument that goal difference keeps qualification open for longer. This is relevant since FIFA replaced overall goal difference with head-to-head results as the primary tie-breaker for the 2026 World Cup \citep{fifa2026regulations, csato2026match}. Our evidence does not indicate that this change reduces group-level suspense on the final matchday, although it may affect the incentives of teams in other ways \citep{csato2023avoid, csato2026match}. Future editions of the 48-team World Cup will show whether the higher suspense in the groups ranked by head-to-head results comes from the rule or from the tournaments.
 
 
 \bibliographystyle{apalike}
@@ -263,21 +253,21 @@ Overall, our results suggest that the choice of tie-breaking criterion has a lim
 \subsection{Suspense Criteria: Full Logic}
 \label{sec:suspense-criteria}
 
-This appendix describes the criteria we use to assign a suspense value of 1 (suspenseful moment) under the FIFA and the UEFA rules. A moment is suspenseful when a single goal may change the set of teams of the group that qualify for the knockout stage. The same steps are applied after each goal and at each match minute of the final matchday.
+This appendix describes the criteria we use to assign a suspense value of 1 (suspenseful moment) under the two rules. A moment is suspenseful when a single goal may change the set of teams of the group that qualify for the knockout stage. The same steps are applied after each goal and at each match minute of the final matchday.
 
-\paragraph{Step 1: Current ranking.} At each observation, we rank the four teams as if both matches ended at the current score. A win gives two points until 1992 and three points afterwards.
+\paragraph{Step 1: Current ranking.} At each observation, we rank the four teams as if both matches ended at the current score. A win gives three points, a draw one point.
 
-Under the FIFA rule, teams are ranked by
+Under the overall goal difference rule, teams are ranked by
 \[
 \text{Points} \rightarrow \text{Overall goal difference} \rightarrow \text{Overall goals scored} \rightarrow \text{Head-to-head} \rightarrow \text{Lots}.
 \]
-Under the UEFA rule, teams are ranked by
+Under the head-to-head rule, teams are ranked by
 \[
 \text{Points} \rightarrow \text{Head-to-head} \rightarrow \text{Overall goal difference} \rightarrow \text{Overall goals scored} \rightarrow \text{Lots}.
 \]
 Head-to-head is the table of the matches between all the teams that are still level, ranked by points, goal difference, and goals scored in these matches. If this separates some of the teams but not all, it is applied again to the teams that are still level. The final matches enter with their current score. In the official rules, other criteria may come before the drawing of lots, such as fair play or coefficients, depending on the edition. We group them in the last step.
 
-\paragraph{Step 2: Qualifying teams.} The top two teams qualify. In the six-group tournaments (World Cup 1986 to 1994 and European Championship 2016 to 2024), the third-placed team also qualifies if it is among the best four of the six third-placed teams, ranked by points, overall goal difference, and overall goals scored. At each moment, groups that have already finished enter with their final result, and the final matches of groups that have not started yet are treated as 0--0. The other groups do not change during the matches of a group, since the final matches of different groups are not played at the same time in these tournaments.
+\paragraph{Step 2: Qualifying teams.} The top two teams qualify. In the tournaments in which third-placed teams can qualify, the third-placed team also qualifies if it is among the best third-placed teams: the best four of six in the 1994 World Cup and the European Championships from 2016 to 2024, and the best eight of twelve in the 2026 World Cup. Third-placed teams are ranked by points, overall goal difference, and overall goals scored. At each moment, groups that have already finished enter with their final result, and the final matches of groups that have not started yet are treated as 0--0. The other groups do not change during the matches of a group, since the final matches of different groups are not played at the same time in these tournaments.
 
 \paragraph{Step 3: One more goal.} We add one goal to the current score for each of the four teams in turn. The goal changes the points, goal difference, and goals scored of the team that scores and of its opponent, the head-to-head results, and, when relevant, the ranking of third-placed teams. We then repeat Steps~1 and 2.
 
@@ -285,22 +275,48 @@ Head-to-head is the table of the matches between all the teams that are still le
 
 \paragraph{Checks.} The indicator is computed by two separate programs, which give the same value in all goal-level observations under both rules.
 
-\paragraph{Robustness.} Table~\ref{tab:robust_susp} repeats the paired tests of suspense under other choices. Groups that have not been played enter the ranking of third-placed teams with their first two matches only, or with their final result. The ranking of third-placed teams is ignored, so that only the order within the group matters. Finally, we exclude the 1984, 1988, and 1992 European Championships, before UEFA adopted head-to-head results, and the 1986, 1994, and 1998 World Cups, for which we could not consult the regulations. The mean difference between the rules stays between $-0.009$ and $+0.007$ in the World Cup and between $+0.017$ and $+0.034$ in the European Championship, and it is never significant at the 5\% level.
+
+\subsection{The Same Groups under Both Rules}
+\label{app:same_groups}
+
+The regressions in Section~\ref{sec:results} compare groups ranked by head-to-head results with groups ranked by overall goal difference, which were mostly played in different tournaments. As a complementary comparison, we rank every group of the sample under both rules, using the same goals, and compare the two values group by group. For each group, we compute the mean of the variable over its observations under each rule and test whether the mean of the group differences is zero with a paired t-test and a Wilcoxon signed-rank test. This comparison holds the tournament, the teams, and the goals fixed, but it assumes that the goals would have been the same under the other rule.
+
+Table~\ref{tab:tests_diff} reports the results for the 74 World Cup groups (1994--2026) and the 38 European Championship groups (1996--2024). In the World Cup, mean suspense at the goal level is 0.556 under both rules, and the difference is not significant ($p=0.999$ in the t-test and $p=0.986$ in the Wilcoxon test). In the European Championship, mean suspense is 0.690 under the head-to-head rule and 0.671 under overall goal difference ($p=0.164$ and $p=0.188$). The number of actual changes in the set of qualifying teams does not differ significantly either ($p=0.462$ and $p=0.317$). At the minute level, the mean difference in suspense is $+0.001$ in the World Cup ($p=0.930$) and $+0.034$ in the European Championship ($p=0.064$). The 95\% confidence intervals show that any average effect of the rule on the same groups is small: $[-0.027,\ 0.027]$ in the World Cup and $[-0.008,\ 0.047]$ in the European Championship at the goal level. The Welch tests in the last panel show that the difference between the two rules does not differ significantly between the two tournaments.
+
+\input{tables/tests_diff}
+
+Table~\ref{tab:robust_susp} repeats the paired tests of suspense under other choices. Groups that have not been played enter the ranking of third-placed teams with their first two matches only, or with their final result. The ranking of third-placed teams is ignored, so that only the order within the group matters. Finally, we exclude the 1994 and 1998 World Cups, for which we could not consult the regulations. The mean difference between the rules stays between $-0.004$ and $+0.005$ in the World Cup and between $+0.019$ and $+0.035$ in the European Championship, and it is never significant at the 5\% level.
 
 \input{tables/robust_susp}
+
+Figures~\ref{fig:susp_minute_wc} and~\ref{fig:susp_minute_eu} show the average suspense per minute under each rule for the same groups. In the World Cup, the two lines are close: suspense is slightly higher under the head-to-head rule in the first half hour (by 0.016 on average) and slightly higher under overall goal difference in the last half hour (by 0.019 on average), and the gap never exceeds 0.041. In the European Championship, suspense under the head-to-head rule is never below suspense under overall goal difference, and the gap falls from 0.060 in the first half hour to 0.015 in the last half hour.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/susp_minute_wc.png}
+    \caption{Average suspense per minute, the same World Cup groups (1994--2026) under both rules.}
+    \label{fig:susp_minute_wc}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/susp_minute_eu.png}
+    \caption{Average suspense per minute, the same European Championship groups (1996--2024) under both rules.}
+    \label{fig:susp_minute_eu}
+\end{figure}
 
 
 \subsection{Correlation Analysis}
 \label{app:correlations}
 
-Tables~\ref{tab:corr_eu} to~\ref{tab:corr_wc_mbm} report pairwise correlations between suspense, the number of qualification changes, and group-level competitive balance (standard deviation of Elo ratings) for both tournaments and both datasets.
+Tables~\ref{tab:corr_eu} to~\ref{tab:corr_wc_mbm} report pairwise correlations between suspense, the number of qualification changes, and group-level competitive balance (standard deviation of Elo ratings) for both tournaments, both rules, and both datasets.
 
-For the European Championship (Tables~\ref{tab:corr_eu} and~\ref{tab:corr_eu_mbm}), the number of changes in the set of qualifying teams is positively correlated with average suspense in every specification, and the correlation is stronger under FIFA rules. Group imbalance is almost uncorrelated with suspense (between $-0.05$ and $-0.02$) and weakly positively correlated with the number of qualification changes (between 0.11 and 0.16). The qualification count captures only actual changes, whereas our suspense measure also captures potential changes.
+For the European Championship (Tables~\ref{tab:corr_eu} and~\ref{tab:corr_eu_mbm}), the number of changes in the set of qualifying teams is positively correlated with average suspense in every specification (between 0.37 and 0.49), and the correlation is stronger under overall goal difference. Group imbalance is almost uncorrelated with suspense (between $-0.06$ and $-0.01$) and weakly positively correlated with the number of qualification changes (between 0.10 and 0.15). The qualification count captures only actual changes, whereas our suspense measure also captures potential changes.
 
 \input{tables/corr_eu}
 \input{tables/corr_eu_mbm}
 
-For the World Cup (Tables~\ref{tab:corr_wc} and~\ref{tab:corr_wc_mbm}), the number of changes in the set of qualifying teams is positively correlated with average suspense (correlations between 0.46 and 0.63), and slightly more so under FIFA rules. Suspense is negatively correlated with group imbalance (between $-0.24$ and $-0.19$), which means that more balanced groups tend to generate more suspense.
+For the World Cup (Tables~\ref{tab:corr_wc} and~\ref{tab:corr_wc_mbm}), the number of changes in the set of qualifying teams is positively correlated with average suspense (between 0.52 and 0.65), and more so under overall goal difference. Suspense is negatively correlated with group imbalance (between $-0.13$ and $-0.10$), which means that more balanced groups tend to generate more suspense.
 
 \input{tables/corr_wc}
 \input{tables/corr_wc_mbm}
@@ -310,42 +326,42 @@ For the World Cup (Tables~\ref{tab:corr_wc} and~\ref{tab:corr_wc_mbm}), the numb
 \subsection{World Cup Suspense Trajectories by Group Type}
 \label{app:wc_trajectories}
 
-To examine how suspense evolves in different types of groups, we classify World Cup groups as \textit{stable} or \textit{volatile}, depending on whether their average number of qualification changes is at or below the median, or above it, and plot the minute-by-minute suspense trajectory separately for each type.
+To examine how suspense evolves in different types of groups, we classify the World Cup groups (1994--2026) as \textit{stable} or \textit{volatile}, depending on whether their average number of qualification changes is at or below the median, or above it, and plot the minute-by-minute suspense trajectory separately for each type.
 
-Volatile groups have higher suspense than stable groups under both rules. Under FIFA rules (Figure~\ref{fig:susp_traj_wc_fifa}), the gap between stable and volatile groups is 0.31 at kick-off, 0.62 at minute 50, and 0.48 at minute 90. Under UEFA rules (Figure~\ref{fig:susp_traj_wc_uefa}), the gap is 0.39 at kick-off, reaches 0.66 at minute 60, and is 0.50 at minute 90.
+Volatile groups have higher suspense than stable groups under both rules. Under the overall goal difference rule (Figure~\ref{fig:susp_traj_wc_gd}), the gap between stable and volatile groups is 0.32 at kick-off, 0.62 at minute 50, and 0.54 at minute 90. Under the head-to-head rule (Figure~\ref{fig:susp_traj_wc_h2h}), the gap is 0.36 at kick-off, 0.63 at minute 60, and 0.56 at minute 90.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/susp_traj_wc_fifa.png}
-    \caption{Suspense trajectories in World Cup groups (stable vs.\ volatile) under FIFA rules.}
-    \label{fig:susp_traj_wc_fifa}
+    \includegraphics[width=1\textwidth]{images/susp_traj_wc_gd.png}
+    \caption{Suspense trajectories in World Cup groups (stable vs.\ volatile) under the overall goal difference rule.}
+    \label{fig:susp_traj_wc_gd}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/susp_traj_wc_uefa.png}
-    \caption{Suspense trajectories in World Cup groups (stable vs.\ volatile) under UEFA rules.}
-    \label{fig:susp_traj_wc_uefa}
+    \includegraphics[width=1\textwidth]{images/susp_traj_wc_h2h.png}
+    \caption{Suspense trajectories in World Cup groups (stable vs.\ volatile) under the head-to-head rule.}
+    \label{fig:susp_traj_wc_h2h}
 \end{figure}
 
 
 \subsection{European Championship Suspense Trajectories}
 \label{app:euro_trajectories}
 
-Figures~\ref{fig:susp_traj_eu_uefa} and~\ref{fig:susp_traj_eu_fifa} show the suspense trajectories of stable and volatile groups in the European Championship under UEFA and FIFA rules, respectively. Under UEFA rules (Figure~\ref{fig:susp_traj_eu_uefa}), the difference between the two trajectories is 0.23 at kick-off, largest around minute 50 (0.36), and 0.09 at minute 90. Under FIFA rules (Figure~\ref{fig:susp_traj_eu_fifa}), the gap starts at 0.32 and is 0.18 at minute 90. In both cases, the differences are mostly smaller than in the World Cup.
+Figures~\ref{fig:susp_traj_eu_h2h} and~\ref{fig:susp_traj_eu_gd} show the suspense trajectories of stable and volatile groups in the European Championship (1996--2024) under the head-to-head and the overall goal difference rule, respectively. Under the head-to-head rule (Figure~\ref{fig:susp_traj_eu_h2h}), the difference between the two trajectories is 0.26 at kick-off, largest around minute 50 (0.37), and 0.05 at minute 90. Under overall goal difference (Figure~\ref{fig:susp_traj_eu_gd}), the gap starts at 0.37, is largest around minute 25 (0.42), and is 0.16 at minute 90. In both cases, the differences are mostly smaller than in the World Cup.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/susp_traj_eu_uefa.png}
-    \caption{Suspense trajectories in European Championship groups (stable vs.\ volatile) under UEFA rules.}
-    \label{fig:susp_traj_eu_uefa}
+    \includegraphics[width=1\textwidth]{images/susp_traj_eu_h2h.png}
+    \caption{Suspense trajectories in European Championship groups (stable vs.\ volatile) under the head-to-head rule.}
+    \label{fig:susp_traj_eu_h2h}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/susp_traj_eu_fifa.png}
-    \caption{Suspense trajectories in European Championship groups (stable vs.\ volatile) under FIFA rules.}
-    \label{fig:susp_traj_eu_fifa}
+    \includegraphics[width=1\textwidth]{images/susp_traj_eu_gd.png}
+    \caption{Suspense trajectories in European Championship groups (stable vs.\ volatile) under the overall goal difference rule.}
+    \label{fig:susp_traj_eu_gd}
 \end{figure}
 
 

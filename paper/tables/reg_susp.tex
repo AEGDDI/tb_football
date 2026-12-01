@@ -1,7 +1,6 @@
-
 \begin{table}[H]
 \centering
-\caption{Effect of FIFA tie-breaking rule on suspense, goal-level logit (AME)}
+\caption{Effect of the head-to-head rule on suspense, goal-level logit (AME)}
 \label{tab:reg_susp}
 \begin{threeparttable}
 \small
@@ -9,34 +8,32 @@
 \toprule
  & \multicolumn{2}{c}{M4: Match-level Elo} & \multicolumn{2}{c}{M5: Group-level Elo} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
- & (1) Main & (2) $+$Year & (3) Main & (4) $+$Year \\
+ & (1) & (2) & (3) & (4) \\
 \midrule
 \multicolumn{5}{l}{\textit{Panel A: Main specifications}} \\[2pt]
-FIFA\_rule & $-0.127^{*}$ & $-0.108$ & $-0.114$ & $-0.078$ \\
-          & $(0.073)$ & $(0.074)$ & $(0.072)$ & $(0.076)$ \\[3pt]
+Head-to-head rule & $\phantom{-}0.134^{*}$ & $\phantom{-}0.085$ & $\phantom{-}0.164^{**}$ & $\phantom{-}0.084$ \\
+                  & $(0.074)$ & $(0.077)$ & $(0.074)$ & $(0.080)$ \\[3pt]
 Match-level Elo (\textit{elo\_fav}, \textit{elo\_und}) & \checkmark & \checkmark & -- & -- \\
-Group-level Elo (\textit{elo1st}--\textit{elo4th})    & -- & -- & \checkmark & \checkmark \\
+Group-level Elo (\textit{elo1st}--\textit{elo4th}) & -- & -- & \checkmark & \checkmark \\
 Year trend & -- & \checkmark & -- & \checkmark \\[3pt]
-Observations & 607 & 607 & 725 & 725 \\
+Observations & 586 & 586 & 586 & 586 \\
 \midrule
-\multicolumn{5}{l}{\textit{Panel B: Robustness, FIFA\_rule only (all specifications include year trend)}} \\[2pt]
+\multicolumn{5}{l}{\textit{Panel B: Robustness, head-to-head rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{M4} & \multicolumn{2}{c}{M5} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Two qualifying teams    & \multicolumn{2}{c}{$-0.145^{*}$} & \multicolumn{2}{c}{$-0.121$} \\
-                        & \multicolumn{2}{c}{$(0.081)$} & \multicolumn{2}{c}{$(0.089)$} \\
-Three qualifying teams  & \multicolumn{2}{c}{$-0.617$} & \multicolumn{2}{c}{$-0.787$} \\
-                        & \multicolumn{2}{c}{$(0.665)$} & \multicolumn{2}{c}{$(0.546)$} \\
-2-points rule ($\le 1992$) & \multicolumn{2}{c}{$\phantom{-}0.016$} & \multicolumn{2}{c}{$\phantom{-}0.531^{**}$} \\
-                        & \multicolumn{2}{c}{$(0.184)$} & \multicolumn{2}{c}{$(0.253)$} \\
-3-points rule ($> 1992$) & \multicolumn{2}{c}{$-0.114$} & \multicolumn{2}{c}{$-0.094$} \\
-                        & \multicolumn{2}{c}{$(0.079)$} & \multicolumn{2}{c}{$(0.080)$} \\
-Elo common support      & \multicolumn{2}{c}{$-0.094$} & \multicolumn{2}{c}{$-0.086$} \\
-                        & \multicolumn{2}{c}{$(0.077)$} & \multicolumn{2}{c}{$(0.077)$} \\
+Two qualifying teams & \multicolumn{2}{c}{$\phantom{-}0.130$} & \multicolumn{2}{c}{$\phantom{-}0.126$} \\
+ & \multicolumn{2}{c}{$(0.080)$} & \multicolumn{2}{c}{$(0.087)$} \\
+Three qualifying teams & \multicolumn{2}{c}{$\phantom{-}0.456$} & \multicolumn{2}{c}{$\phantom{-}0.403$} \\
+ & \multicolumn{2}{c}{$(0.746)$} & \multicolumn{2}{c}{$(0.826)$} \\
+Elo common support & \multicolumn{2}{c}{$\phantom{-}0.082$} & \multicolumn{2}{c}{$\phantom{-}0.074$} \\
+ & \multicolumn{2}{c}{$(0.081)$} & \multicolumn{2}{c}{$(0.083)$} \\
+Without World Cup 2026 & \multicolumn{2}{c}{$\phantom{-}0.114$} & \multicolumn{2}{c}{$\phantom{-}0.080$} \\
+ & \multicolumn{2}{c}{$(0.079)$} & \multicolumn{2}{c}{$(0.085)$} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} Logit model for the binary \textit{suspense} indicator estimated on the goal-level dataset. Coefficients are average marginal effects (AME). M4 controls for match-level Elo ratings (\textit{elo\_fav}, \textit{elo\_und}); M5 uses group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B robustness samples follow the same definitions as in Table~\ref{tab:reg_grp}; all Panel~B specifications include year trend. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). Logit models of the binary \textit{suspense} indicator estimated on the goals of the final matchday; coefficients are average marginal effects (AME). Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, and the sample without the 2026 World Cup.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

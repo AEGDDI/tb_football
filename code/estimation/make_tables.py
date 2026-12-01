@@ -1,10 +1,11 @@
-"""Write the estimates of suspense_estimates.py in the LaTeX tables and draw the suspense figures of the paper.
+"""Write the tables (paper/tables) and figures (paper/images) of the paper, and print the numbers quoted in the text.
 
 python make_tables.py estimates.pkl   (the file written by suspense_estimates.py)
 The regressions come from regression.log (run regression.do first); the tests and correlations from estimates.pkl.
+
+Rules: 'fifa' = overall goal difference (GD), 'uefa' = head-to-head (H2H).
 """
 import pickle
-import re
 import sys
 
 import matplotlib
@@ -16,18 +17,15 @@ import suspense_estimates as E
 
 T, I = E.ROOT / 'paper/tables', E.ROOT / 'paper/images'
 R = pickle.load(open(sys.argv[1], 'rb'))[None]
-P, Q, C, D = R['P'], stata_log.regs(), R['C'], E.data()   # regressions: Stata log
-NL = {}
+P, Q, C, B, D = R['P'], stata_log.regs(), R['C'], R['B'], E.data()
+BS = '\\\\'
+STARS = r'$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.'
+GD, H2H = 'overall goal difference', 'head-to-head'
+SAMPLE_GD, SAMPLE_H2H = 'World Cups 1994--2022', 'European Championships 1996--2024 and World Cup 2026'
 
 
-def rd(f):
-    s = (T / f).read_bytes().decode('utf8')
-    NL[f] = '\r\n' if '\r\n' in s else '\n'
-    return s.replace('\r\n', '\n')
-
-
-def wr(f, s):
-    (T / f).write_bytes(s.replace('\n', NL[f]).encode('utf8'))
+def wr(name, lines):
+    (T / name).write_bytes(('\r\n'.join(lines) + '\r\n').encode('utf8'))
 
 
 def f3(v):
@@ -35,56 +33,138 @@ def f3(v):
     return '0.000' if t == '-0.000' else t
 
 
-def cell(x, paren, phantom):
-    t = f3(x[1] if paren else x[0])
-    if paren:
-        return f'$({t})$'
-    star = '^{***}' if x[2] < .01 else '^{**}' if x[2] < .05 else '^{*}' if x[2] < .1 else ''
-    return '$' + (r'\phantom{-}' if phantom and t[0] != '-' else '') + t + star + '$'
-
-
-PAT = re.compile(r'\$(?:\\phantom\{-\}|-|\()?[\d.]+\)?(?:\^\{\*+\})?\$')
-
-
-def put(s, label, vals, phantom=True):
-    ls = s.split('\n')
-    i = next(k for k, x in enumerate(ls) if x.lstrip().startswith(label))
-    for j, par in ((i, 0), (i + 1, 1)):
-        pre, _, post = ls[j].partition('&')
-        assert len(PAT.findall(post)) == len(vals), ls[j]
-        it = iter(vals)
-        ls[j] = pre + '&' + PAT.sub(lambda m: cell(next(it), par, phantom), post)
-    return '\n'.join(ls)
-
-
-ROWS = [('Two qual', 'two'), ('Three qual', 'three'), ('2-points', '2pt'), ('3-points', '3pt'), ('Elo common', 'ov')]
-s = put(rd('reg_susp.tex'), 'FIFA\\_rule &', [Q[m, k] for m in ('M4', 'M5') for k in ('main', 'year')])
-for a, k in ROWS:
-    s = put(s, a, [Q['M4', k], Q['M5', k]])
-wr('reg_susp.tex', s)
-s = put(rd('reg_mbm.tex'), 'FIFA\\_rule &', [Q[m, k] for m in ('A', 'B') for k in ('main', 'year')])
-for a, k in ROWS:
-    s = put(s, a, [Q['A', k], Q['B', k]])
-wr('reg_mbm.tex', s)
-s = put(rd('reg_grp.tex'), 'FIFA\\_rule &', [Q[m, k] for m in ('M1', 'M2', 'M3') for k in ('main', 'year')], False)
-for a, k in ROWS:
-    s = put(s, a, [Q[m, k] for m in ('M1', 'M2', 'M3')], False)
-wr('reg_grp.tex', s)
-
 def sgn(v):
     t = f3(v)
     return t if t[0] == '-' else r'\phantom{-}' + t
 
 
-NAME = {'eu': 'European Championship', 'wc': 'World Cup'}
+def est(x):
+    star = '^{***}' if x[2] < .01 else '^{**}' if x[2] < .05 else '^{*}' if x[2] < .1 else ''
+    return f'${sgn(x[0])}{star}$', f'$({f3(x[1])})$'
+
+
+def nobs(n):
+    return f'{n:,}'.replace(',', '{,}')
+
+
+ROB = (('Two qualifying teams', 'two'), ('Three qualifying teams', 'three'), ('Elo common support', 'ov'),
+       ('Without World Cup 2026', 'no26'))
+
+
+def regtable(name, label, caption, models, heads, controls, notes):
+    """Panel A: main and + year trend for each model; Panel B: robustness with year trend."""
+    k = len(models)
+    cols = 'l ' + ' '.join(['cc'] * k)
+    span = ''.join(f'\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}' for i in range(k))
+    L = [r'\begin{table}[H]', r'\centering', f'\\caption{{{caption}}}', f'\\label{{{label}}}', r'\begin{threeparttable}',
+         r'\small', f'\\begin{{tabular}}{{{cols}}}', r'\toprule']
+    for h in heads:
+        L.append(' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x}}}' for x in h) + ' ' + BS)
+    L += [span, ' & ' + ' & '.join(f'({i})' for i in range(1, 2 * k + 1)) + ' ' + BS, r'\midrule',
+          f'\\multicolumn{{{2 * k + 1}}}{{l}}{{\\textit{{Panel A: Main specifications}}}} {BS}[2pt]']
+    a = [est(Q[m, s]) for m in models for s in ('main', 'year')]
+    L.append('Head-to-head rule & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
+    L.append('                  & ' + ' & '.join(x[1] for x in a) + ' ' + BS + '[3pt]')
+    for lab, marks in controls:
+        L.append(f'{lab} & ' + ' & '.join(marks) + ' ' + BS)
+    L.append('Year trend & ' + ' & '.join(['--', r'\checkmark'] * k) + ' ' + BS + '[3pt]')
+    L.append('Observations & ' + ' & '.join(nobs(Q[m, s][3]) for m in models for s in ('main', 'year')) + ' ' + BS)
+    L += [r'\midrule', f'\\multicolumn{{{2 * k + 1}}}{{l}}{{\\textit{{Panel B: Robustness, head-to-head rule only '
+          f'(all specifications include year trend)}}}} {BS}[2pt]',
+          ' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{m if m[0] == "M" else "MBM-" + m}}}' for m in models) + ' ' + BS,
+          span]
+    for lab, s in ROB:
+        a = [est(Q[m, s]) for m in models]
+        L.append(f'{lab} & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x[0]}}}' for x in a) + ' ' + BS)
+        L.append(' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x[1]}}}' for x in a) + ' ' + BS)
+    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\small', r'\item \textit{Notes:} ' + notes + ' ' + STARS,
+          r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+    wr(name, L)
+
+
+COMMON = (f'\\textit{{Head-to-head rule}} equals 1 for groups ranked by {H2H} results ({SAMPLE_H2H}) and 0 for groups '
+          f'ranked by {GD} ({SAMPLE_GD}). ')
+PANEL_B = ('Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups '
+           'whose Elo ratings lie within the range of both rules, and the sample without the 2026 World Cup. ')
+CHK = r'\checkmark'
+regtable('reg_grp.tex', 'tab:reg_grp', 'Effect of the head-to-head rule on qualification change and count', ('M1', 'M2', 'M3'),
+         [('M1: Logit (AME)', 'M2: Logit (AME)', 'M3: Poisson (coef)'),
+          (r'\textit{qual\_changed}', r'\textit{qual\_changed}', r'\textit{qual\_count}')],
+         [('Match-level Elo', [CHK, CHK, '--', '--', '--', '--']), ('Group-level Elo', ['--', '--', CHK, CHK, CHK, CHK])],
+         COMMON + 'M1 and M2 are logit models of \\textit{qual\\_changed} estimated on the goals of the final matchday; '
+         'coefficients are average marginal effects (AME). M3 is a Poisson model of the number of changes in the set of '
+         'qualifying teams in a group (\\textit{qual\\_count}), one observation per group; coefficients are log-rate '
+         'coefficients. M1 controls for the Elo ratings of the stronger (\\textit{elo\\_fav}) and weaker (\\textit{elo\\_und}) '
+         'team in the match of the goal; M2 and M3 for the four group-level Elo ranks (\\textit{elo1st}--\\textit{elo4th}). '
+         'Standard errors are clustered at the group (year~$\\times$~stage) level for M1--M2 and heteroskedasticity-robust '
+         'for M3. ' + PANEL_B)
+regtable('reg_susp.tex', 'tab:reg_susp', 'Effect of the head-to-head rule on suspense, goal-level logit (AME)', ('M4', 'M5'),
+         [('M4: Match-level Elo', 'M5: Group-level Elo')],
+         [(r'Match-level Elo (\textit{elo\_fav}, \textit{elo\_und})', [CHK, CHK, '--', '--']),
+          (r'Group-level Elo (\textit{elo1st}--\textit{elo4th})', ['--', '--', CHK, CHK])],
+         COMMON + 'Logit models of the binary \\textit{suspense} indicator estimated on the goals of the final matchday; '
+         'coefficients are average marginal effects (AME). Standard errors are clustered at the group '
+         '(year~$\\times$~stage) level. ' + PANEL_B)
+regtable('reg_mbm.tex', 'tab:reg_mbm', 'Minute-level logit models: effect of the head-to-head rule on suspense and qualification change',
+         ('A', 'B'), [(r'MBM-A: \textit{suspense}', r'MBM-B: \textit{qual\_changed}')],
+         [('Group-level Elo controls', [CHK] * 4)],
+         COMMON + 'Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). '
+         'MBM-A uses the binary \\textit{suspense} indicator; MBM-B uses \\textit{qual\\_changed}, which equals 1 when the '
+         'last goal scored up to that minute changed the set of qualifying teams. Standard errors are clustered at the group '
+         '(year~$\\times$~stage) level. ' + PANEL_B)
+
+
+# ---------------------------------------------------------------- descriptive statistics, by the rule applied
+def desc(name, level, label, caption, rows, unit):
+    d = D[level]
+    d = d[d.goal_minute > 0] if level == 'goals' else d
+    parts = [d[d.h2h_rule == 0], d[d.h2h_rule == 1]]
+    L = [r'\begin{table}[H]', r'\centering', f'\\caption{{{caption}}}', f'\\label{{{label}}}', r'\begin{threeparttable}',
+         r'\begin{tabular}{lrrrrrrrr}', r'\toprule',
+         r' & \multicolumn{4}{c}{Overall goal difference} & \multicolumn{4}{c}{Head-to-head} ' + BS,
+         r'\cmidrule(lr){2-5}\cmidrule(lr){6-9}', r' & Mean & SD & Min & Max & Mean & SD & Min & Max ' + BS, r'\midrule']
+    for lab, v, dec in rows:
+        cells = []
+        for p in parts:
+            x = p[v]
+            cells += [f'{x.mean():.{dec}f}', f'{x.std():.{dec}f}', f'{x.min():.0f}', f'{x.max():.0f}']
+        L.append(f'{lab:<18} & ' + ' & '.join(cells) + ' ' + BS)
+    groups = [p.groupby(['year', 'stage']).ngroups for p in parts]
+    L += [r'\midrule', f'Observations       & \\multicolumn{{4}}{{c}}{{{nobs(len(parts[0]))}}} & '
+          f'\\multicolumn{{4}}{{c}}{{{nobs(len(parts[1]))}}} ' + BS,
+          f'Groups             & \\multicolumn{{4}}{{c}}{{{groups[0]}}} & \\multicolumn{{4}}{{c}}{{{groups[1]}}} ' + BS,
+          r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\small',
+          r'\item \textit{Notes:} ' + unit + f' Overall goal difference: {SAMPLE_GD}. Head-to-head: {SAMPLE_H2H}. '
+          r'\textit{Qual.\ changed} equals~1 when the set of qualifying teams changes with the (last) goal. '
+          r'\textit{Qual.\ count} is the cumulative number of such changes within the group. \textit{Suspense} equals~1 '
+          r'when one more goal would change the set of qualifying teams. '
+          + (r'\textit{Elo (favourite)} and \textit{Elo (underdog)} are the Elo ratings of the stronger and weaker team in the '
+             r'match of the goal. ' if level == 'goals' else '')
+          + r'\textit{Elo 1st}--\textit{Elo 4th} are the Elo ratings of the four teams of the group, from highest to lowest.',
+          r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+    wr(name, L)
+    return parts
+
+
+ELO = [('Elo 1st', 'elo1st', 1), ('Elo 2nd', 'elo2nd', 1), ('Elo 3rd', 'elo3rd', 1), ('Elo 4th', 'elo4th', 1)]
+OUTC = [(r'Qual.\ changed', 'qual_changed', 2), (r'Qual.\ count', 'qual_count', 2), ('Suspense', 'suspense', 2)]
+DG = desc('goals_desc.tex', 'goals', 'tab:desc_stats_goals', 'Descriptive statistics, goal-level dataset',
+          [('Goal minute', 'goal_minute', 2), ('Half time', 'half_time', 2)] + OUTC
+          + [('Elo (favourite)', 'elo_favorite', 1), ('Elo (underdog)', 'elo_underdog', 1)] + ELO,
+          'Unit of observation: a goal scored on the final matchday of the group stage.')
+DM = desc('mbm_desc.tex', 'mbm', 'tab:desc_stats_mbm', 'Descriptive statistics, minute-by-minute dataset', OUTC + ELO,
+          'Unit of observation: a group minute on the final matchday, from minute~0 to minute~90 (later if a goal was '
+          'scored in stoppage time); each minute takes the values of the last goal scored up to that minute.')
+
+# ---------------------------------------------------------------- appendix: same groups under both rules
+NAME = {'eu': 'European Championship 1996--2024', 'wc': 'World Cup 1994--2026'}
 ROWS3 = (('Suspense, goal level', 'suspense', 'goals'), ('Suspense, minute level', 'suspense', 'mbm'),
          ('Qualification count, goal level', 'qual_count', 'goals'), ('Qualification count, minute level', 'qual_count', 'mbm'))
-BS = '\\\\'   # LaTeX line end
 L = [r'\begin{table}[H]', r'\centering', r'\small',
-     r'\caption{Differences between UEFA and FIFA tie-breaking rules: mean differences and statistical tests}',
+     r'\caption{Same groups under both rules: head-to-head minus overall goal difference}',
      r'\label{tab:tests_diff}', r'\begin{threeparttable}', r'\begin{tabular}{lcccc}', r'\toprule',
-     r' & UEFA $-$ FIFA & 95\% CI & $p$ (t-test) & $p$ (Wilcoxon) ' + BS]
-for c in ('eu', 'wc'):
+     r' & H2H $-$ GD & 95\% CI & $p$ (t-test) & $p$ (Wilcoxon) ' + BS]
+for c in ('wc', 'eu'):
     L += [r'\midrule', r'\multicolumn{5}{l}{\textbf{' + NAME[c] + '} (' + str(P['suspense', 'goals'][c]['n']) + ' groups)} ' + BS]
     for lab, v, l in ROWS3:
         x = P[v, l][c]
@@ -93,15 +173,17 @@ L += [r'\midrule', r'\multicolumn{5}{l}{\textbf{World Cup vs European Championsh
 for lab, v, l in ROWS3:
     L.append(f"{lab} & & & {f3(P[v, l]['welch'])} & " + BS)
 L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
-      r'\item \textit{Note:} For each group we compute the mean of the variable over its observations under each rule. Reported values are means of the group differences, UEFA $-$ FIFA, with 95\% confidence intervals. The paired t-test tests whether the mean difference is zero, and the Wilcoxon signed-rank test (zero differences excluded) whether the differences are centred on zero. The Welch test compares the group differences of the two tournaments, without assuming equal variances.',
-      r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
-NL['tests_diff.tex'] = '\r\n'
-wr('tests_diff.tex', '\n'.join(L) + '\n')
+      r'\item \textit{Note:} Every group is ranked under both rules with the same goals. For each group we compute the mean '
+      r'of the variable over its observations under each rule. Reported values are means of the group differences, '
+      r'head-to-head (H2H) minus overall goal difference (GD), with 95\% confidence intervals. The paired t-test tests whether '
+      r'the mean difference is zero, and the Wilcoxon signed-rank test (zero differences excluded) whether the differences '
+      r'are centred on zero. The Welch test compares the group differences of the two tournaments, without assuming equal '
+      r'variances.', r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+wr('tests_diff.tex', L)
 
-B = R['B']
 VAR = (('Main specification', 'main'), ('Unplayed groups: first two matches', 'two'),
-       ('Unplayed groups: final results', 'final'), ('No third-place ranking', 'group'),
-       ('Without six early editions', 'sample'))
+       ('Unplayed groups: final results', 'final'), ('No ranking of third-placed teams', 'group'),
+       ('Without the 1994 and 1998 World Cups', 'sample'))
 L = [r'\begin{table}[H]', r'\centering', r'\small', r'\caption{Robustness of the paired tests of suspense}', r'\label{tab:robust_susp}',
      r'\begin{threeparttable}', r'\begin{tabular}{lcccc}', r'\toprule',
      r' & \multicolumn{2}{c}{World Cup} & \multicolumn{2}{c}{European Championship} ' + BS,
@@ -113,44 +195,32 @@ for lab, k in VAR:
     L.append(' & ' + ' & '.join(f"[{x['n']}, {x['differ']}]" for x in a) + ' ' + BS + '[3pt]')
 L[-1] = L[-1][:-5]
 L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
-      r'\item \textit{Note:} Mean of the group differences in suspense, UEFA $-$ FIFA, with the $p$-value of the paired t-test in parentheses and, in brackets, the number of groups and the number of groups in which the two rules differ. The main specification counts a goal that changes whether the third-placed team is among the best four thirds, with the final matches of groups not yet played treated as 0--0. Each other row changes one element of the main specification. The six early editions are the 1984, 1988, and 1992 European Championships and the 1986, 1994, and 1998 World Cups.',
-      r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
-NL['robust_susp.tex'] = '\r\n'
-wr('robust_susp.tex', '\n'.join(L) + '\n')
+      r'\item \textit{Note:} Mean of the group differences in suspense, head-to-head minus overall goal difference, with the '
+      r'$p$-value of the paired t-test in parentheses and, in brackets, the number of groups and the number of groups in '
+      r'which the two rules differ. The main specification counts a goal that changes whether the third-placed team is '
+      r'among the best thirds, with the final matches of groups not yet played treated as 0--0. Each other row changes one '
+      r'element of the main specification. The last row excludes the two World Cups for which we could not consult the '
+      r'regulations.', r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+wr('robust_susp.tex', L)
 
-for fn, l in (('goals_desc.tex', 'goals'), ('mbm_desc.tex', 'mbm')):
-    s = rd(fn)
-    for lab, v in (('Suspense', 'suspense'), (r'Qual.\ changed', 'qual_changed'), (r'Qual.\ count', 'qual_count')):
-        w = []
-        for k in (('wc', 'fifa'), ('eu', 'uefa')):
-            d = D[(*k, l)]
-            d = d[d.goal_minute > 0] if l == 'goals' else d
-            w += [d[v].mean(), d[v].std()]
-        line = next(x for x in s.split('\n') if x.startswith(lab) and '&' in x)
-        o = line.split('&')
-        for j, x in zip((1, 2, 5, 6), w):
-            o[j] = o[j].replace(o[j].strip(), f'{x:.2f}')
-        s = s.replace(line, '&'.join(o))
-    wr(fn, s)
-
-for c in ('eu', 'wc'):
-    for l, suf in (('goals', ''), ('mbm', '_mbm')):
-        fn = f'corr_{c}{suf}.tex'
-        out, r = [], None
-        for line in rd(fn).split('\n'):
-            m = re.search(r'\\textbf\{(UEFA|FIFA)', line)
-            r = m[1].lower() if m else r
+for c, cname in (('eu', 'European Championship'), ('wc', 'World Cup')):
+    for l, suf, lname in (('goals', '', 'goal-level'), ('mbm', '_mbm', 'minute-by-minute')):
+        L = [r'\begin{table}[H]', r'\centering', r'\small',
+             f'\\caption{{Correlation matrices for {lname} aggregation in the {cname}}}', f'\\label{{tab:corr_{c}{suf}}}',
+             r'\begin{tabular}{lccc}', r'\toprule', r' & Elo std & Avg. qual. count & Avg. suspense ' + BS]
+        for r, rname in (('uefa', 'Head-to-head rule'), ('fifa', 'Overall goal difference rule')):
+            L += [r'\midrule', f'\\multicolumn{{4}}{{l}}{{\\textbf{{{rname}}}}} ' + BS]
             for i, lab in enumerate(('Elo std', 'Avg. qual. count', 'Avg. suspense')):
-                if line.startswith(lab):
-                    line = f'{lab:<19} & ' + ' & '.join(f3(v) for v in C[c, r, l][i]) + r' \\'
-            out.append(line)
-        wr(fn, '\n'.join(out))
+                L.append(f'{lab:<19} & ' + ' & '.join(f3(v) for v in C[c, r, l][i]) + ' ' + BS)
+        L += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
+        wr(f'corr_{c}{suf}.tex', L)
 
 
-def fin(f, ax, t, name, leg=None):
+# ---------------------------------------------------------------- figures
+def fin(f, ax, t, name, leg=None, ylab='Average suspense'):
     ax.set_title(t)
     ax.set_xlabel('Minute')
-    ax.set_ylabel('Average Suspense')
+    ax.set_ylabel(ylab)
     ax.grid(True, ls='--', lw=.5, color='#cccccc')
     ax.legend(title=leg)
     f.tight_layout()
@@ -158,28 +228,68 @@ def fin(f, ax, t, name, leg=None):
     plt.close(f)
 
 
+f, axes = plt.subplots(1, 2, figsize=(16, 5), sharey=True)
+for ax, p, t, col in ((axes[0], DG[0], f'Overall goal difference ({SAMPLE_GD.replace("--", "-")})', '#999999'),
+                      (axes[1], DG[1], 'Head-to-head (Euros 1996-2024, World Cup 2026)', '#4d4d4d')):
+    ax.hist(p.goal_minute, bins=range(0, 105, 5), density=True, color=col, edgecolor='black')
+    ax.set_title(t)
+    ax.set_xlabel('Minute of goal (5-minute intervals)')
+    ax.grid(True)
+axes[0].set_ylabel('Density')
+f.suptitle('Relative frequency of goals by 5-minute intervals, final matchday', fontsize=15)
+f.tight_layout()
+f.savefig(I / 'gls_dist.png', dpi=100)
+plt.close(f)
+
+f, ax = plt.subplots(figsize=(10, 6))
+for k, lab, col in ((1, 'Head-to-head', '#4d4d4d'), (0, 'Overall goal difference', '#999999')):
+    z = DM[k].groupby('match_minute').suspense.mean().loc[:90]
+    ax.plot(z.index, z, color=col, lw=2, label=lab)
+    print('rule applied', lab, 'suspense by third of the match',
+          [round(z.loc[a:b].mean(), 3) for a, b in ((0, 30), (31, 60), (61, 90))], 'min 0', round(z.loc[0], 3), 'min 90', round(z.loc[90], 3))
+fin(f, ax, 'Suspense by minute under the rule applied', 'susp_rule.png', 'Rule')
+
 for c, n in (('wc', 'World Cup'), ('eu', 'European Championship')):
     f, ax = plt.subplots(figsize=(10, 6))
     Z = {}
-    for r, col in (('uefa', '#4d4d4d'), ('fifa', '#999999')):
+    for r, lab, col in (('uefa', 'Head-to-head', '#4d4d4d'), ('fifa', 'Overall goal difference', '#999999')):
         z = Z[r] = D[c, r, 'mbm'].groupby('match_minute').suspense.mean()
-        ax.plot(z.index, z, color=col, lw=2, label=f'{r.upper()} Rules')
-    fin(f, ax, f'Suspense Trajectory by minute in the {n}', f'susp_minute_{c}.png')
-    g = (Z['fifa'] - Z['uefa']).loc[:90].round(6)
-    print(c, 'FIFA minus UEFA', [(a, b, round(g.loc[a:b].mean(), 3)) for a, b in ((0, 30), (31, 60), (61, 90))],
-          'min', g.min(), 'max', g.max(), 'positive minutes', [int(i) for i in g.index[g > 0]], 'negative minutes', [int(i) for i in g.index[g < 0]])
-    for r in ('uefa', 'fifa'):
+        ax.plot(z.index, z, color=col, lw=2, label=lab)
+    fin(f, ax, f'Suspense by minute, same {n} groups under both rules', f'susp_minute_{c}.png', 'Rule')
+    g = (Z['uefa'] - Z['fifa']).loc[:90].round(6)
+    print(c, 'H2H minus GD by third', [round(g.loc[a:b].mean(), 3) for a, b in ((0, 30), (31, 60), (61, 90))],
+          'min', g.min(), 'max', g.max())
+    for r, rlab in (('uefa', 'head-to-head'), ('fifa', 'overall goal difference')):
         a = D[c, r, 'goals'].groupby(E.KEY).qual_count.mean()
         st = (a <= a.median()).rename('st')
         z = D[c, r, 'mbm'].join(st, on=E.KEY).groupby(['st', 'match_minute']).suspense.mean()
         f, ax = plt.subplots(figsize=(10, 6))
         for k, lab, col in ((True, 'Stable', '#4d4d4d'), (False, 'Volatile', '#999999')):
             ax.plot(z[k].index, z[k], color=col, lw=2, label=lab)
-        fin(f, ax, f'Average Suspense by Volatility - {n} ({r.upper()})', f'susp_traj_{c}_{r}.png', 'Group Type')
-        print('  ', r, 'volatile minus stable', [(k, round(float(z[False][k] - z[True][k]), 2)) for k in range(0, 91, 10)],
-              'stable', int(st.sum()), 'of', len(st))
+        fin(f, ax, f'Suspense by group type, {n} ({rlab} rule)', f'susp_traj_{c}_{"h2h" if r == "uefa" else "gd"}.png', 'Group type')
+        print('  ', c, r, 'volatile minus stable', [(k, round(float(z[False][k] - z[True][k]), 2)) for k in (0, 50, 60, 90)],
+              'max', max((round(float(z[False][k] - z[True][k]), 2), k) for k in range(0, 91)), 'stable', int(st.sum()), 'of', len(st))
+
+# ---------------------------------------------------------------- numbers quoted in the text
+for lab, p in (('GD', DG[0]), ('H2H', DG[1])):
+    print('goals', lab, len(p), 'groups', p.groupby(['year', 'stage']).ngroups,
+          {v: round(p[v].mean(), 3) for v in ('qual_changed', 'qual_count', 'suspense', 'elo1st')})
+for lab, p in (('GD', DM[0]), ('H2H', DM[1])):
+    print('minutes', lab, len(p), {v: round(p[v].mean(), 3) for v in ('qual_changed', 'qual_count', 'suspense')})
+g = D['goals'][D['goals'].goal_minute > 0]
+print('H2H split:', g.groupby(['wc', 'h2h_rule']).agg(n=('suspense', 'size'), susp=('suspense', 'mean'), chg=('qual_changed', 'mean')).round(3).to_dict('index'))
 for c in ('wc', 'eu'):
-    for r in ('fifa', 'uefa'):
+    for r in E.RULES:
         x = D[c, r, 'goals']
         x = x[x.goal_minute > 0]
-        print(c, r, len(x), 'changed', round(x.qual_changed.mean(), 4), 'suspense', round(x.suspense.mean(), 4))
+        print('same groups', c, r, len(x), 'changed', round(x.qual_changed.mean(), 3), 'suspense', round(x.suspense.mean(), 3))
+for (v, l), p in P.items():
+    print('paired', v, l, {c: {k: (round(p[c][k], 3) if isinstance(p[c][k], float) else p[c][k]) for k in
+                                ('n', 'fifa', 'uefa', 'diff', 'lo', 'hi', 't', 'w', 'differ')} for c in ('wc', 'eu')},
+          'welch', round(p['welch'], 3))
+for k, b in B.items():
+    print('robust', k, {c: [(round(b[l][c]['diff'], 3), round(b[l][c]['t'], 3)) for l in ('goals', 'mbm')] for c in ('wc', 'eu')})
+for k, v in sorted(C.items()):
+    print('corr', k, [round(x, 2) for x in (v[0][1], v[0][2], v[1][2])])
+for k in sorted(Q):
+    print('reg', k, tuple(round(x, 3) for x in Q[k][:3]), Q[k][3])

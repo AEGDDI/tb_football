@@ -1,7 +1,6 @@
-
 \begin{table}[H]
 \centering
-\caption{MBM logit models: effect of FIFA tie-breaking rule on suspense and qualification change}
+\caption{Minute-level logit models: effect of the head-to-head rule on suspense and qualification change}
 \label{tab:reg_mbm}
 \begin{threeparttable}
 \small
@@ -9,33 +8,31 @@
 \toprule
  & \multicolumn{2}{c}{MBM-A: \textit{suspense}} & \multicolumn{2}{c}{MBM-B: \textit{qual\_changed}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
- & (1) Main & (2) $+$Year & (3) Main & (4) $+$Year \\
+ & (1) & (2) & (3) & (4) \\
 \midrule
 \multicolumn{5}{l}{\textit{Panel A: Main specifications}} \\[2pt]
-FIFA\_rule & $-0.134^{*}$ & $-0.098$ & $-0.103^{**}$ & $-0.086^{*}$ \\
-          & $(0.073)$ & $(0.079)$ & $(0.049)$ & $(0.045)$ \\[3pt]
+Head-to-head rule & $\phantom{-}0.169^{**}$ & $\phantom{-}0.113$ & $\phantom{-}0.103^{**}$ & $\phantom{-}0.085^{**}$ \\
+                  & $(0.068)$ & $(0.077)$ & $(0.042)$ & $(0.043)$ \\[3pt]
 Group-level Elo controls & \checkmark & \checkmark & \checkmark & \checkmark \\
 Year trend & -- & \checkmark & -- & \checkmark \\[3pt]
-Observations & 10{,}833 & 10{,}833 & 10{,}833 & 10{,}833 \\
+Observations & 10{,}310 & 10{,}310 & 10{,}310 & 10{,}310 \\
 \midrule
-\multicolumn{5}{l}{\textit{Panel B: Robustness, FIFA\_rule only (all specifications include year trend)}} \\[2pt]
+\multicolumn{5}{l}{\textit{Panel B: Robustness, head-to-head rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{MBM-A} & \multicolumn{2}{c}{MBM-B} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Two qualifying teams    & \multicolumn{2}{c}{$-0.173^{**}$} & \multicolumn{2}{c}{$-0.052$} \\
-                        & \multicolumn{2}{c}{$(0.086)$} & \multicolumn{2}{c}{$(0.052)$} \\
-Three qualifying teams  & \multicolumn{2}{c}{$\phantom{-}0.269$} & \multicolumn{2}{c}{$-0.074$} \\
-                        & \multicolumn{2}{c}{$(0.573)$} & \multicolumn{2}{c}{$(0.539)$} \\
-2-points rule ($\le 1992$) & \multicolumn{2}{c}{$\phantom{-}0.680^{***}$} & \multicolumn{2}{c}{$\phantom{-}0.290^{**}$} \\
-                        & \multicolumn{2}{c}{$(0.225)$} & \multicolumn{2}{c}{$(0.142)$} \\
-3-points rule ($> 1992$) & \multicolumn{2}{c}{$-0.119$} & \multicolumn{2}{c}{$-0.105^{**}$} \\
-                        & \multicolumn{2}{c}{$(0.084)$} & \multicolumn{2}{c}{$(0.046)$} \\
-Elo common support      & \multicolumn{2}{c}{$-0.109$} & \multicolumn{2}{c}{$-0.083^{*}$} \\
-                        & \multicolumn{2}{c}{$(0.079)$} & \multicolumn{2}{c}{$(0.047)$} \\
+Two qualifying teams & \multicolumn{2}{c}{$\phantom{-}0.191^{**}$} & \multicolumn{2}{c}{$\phantom{-}0.070$} \\
+ & \multicolumn{2}{c}{$(0.082)$} & \multicolumn{2}{c}{$(0.050)$} \\
+Three qualifying teams & \multicolumn{2}{c}{$-0.413$} & \multicolumn{2}{c}{$\phantom{-}0.577$} \\
+ & \multicolumn{2}{c}{$(0.669)$} & \multicolumn{2}{c}{$(0.454)$} \\
+Elo common support & \multicolumn{2}{c}{$\phantom{-}0.099$} & \multicolumn{2}{c}{$\phantom{-}0.094^{**}$} \\
+ & \multicolumn{2}{c}{$(0.080)$} & \multicolumn{2}{c}{$(0.043)$} \\
+Without World Cup 2026 & \multicolumn{2}{c}{$\phantom{-}0.119$} & \multicolumn{2}{c}{$\phantom{-}0.105^{**}$} \\
+ & \multicolumn{2}{c}{$(0.084)$} & \multicolumn{2}{c}{$(0.046)$} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} Logit models estimated on the minute-by-minute (MBM) dataset. MBM-A uses the binary \textit{suspense} indicator as the dependent variable; MBM-B uses \textit{qual\_changed}, a binary indicator equal to 1 when the last goal scored up to that minute changed the qualifying composition. Group-level Elo ranks (\textit{elo1st}--\textit{elo4th}) are included as controls in all specifications. Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B robustness samples follow the same definitions as in Table~\ref{tab:reg_grp}. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). MBM-A uses the binary \textit{suspense} indicator; MBM-B uses \textit{qual\_changed}, which equals 1 when the last goal scored up to that minute changed the set of qualifying teams. Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, and the sample without the 2026 World Cup.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

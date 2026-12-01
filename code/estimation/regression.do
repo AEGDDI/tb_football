@@ -1,5 +1,14 @@
 * ============================================================
 * regression.do
+* Head-to-head vs overall goal difference, tournaments with three points
+* for a win (World Cup 1994-2026, European Championship 1996-2024), each
+* under the rule it applied. Data: code/merge/analysis_data.py
+*
+* h2h_rule = 1 head-to-head (European Championships, World Cup 2026)
+*          = 0 overall goal difference (World Cups 1994-2022)
+*
+* Every model: main, + year trend, and with year trend: two qualifying
+* teams, three qualifying teams, Elo common support, without World Cup 2026.
 * ============================================================
 
 clear all
@@ -7,304 +16,97 @@ set more off
 
 local base "C:/Users/`c(username)'/Documents/GitHub/tb_football"
 
-* Log file (plain text, overwritten at every run)
 capture log close _all
 log using "`base'/code/estimation/regression.log", replace text name(reg)
 
 
+* ------------------------------------------------------------
+* Common setup: group id, year trend, Elo common support
+* (groups whose Elo range lies within the range of both rules)
+* ------------------------------------------------------------
+capture program drop setup
+program define setup
+    gen group_id = string(year) + "_" + stage + "_" + string(wc)
+    encode group_id, gen(group_num)
+    gen year_c = year - 2000
+    bysort group_num: gen g_elo_min = elo4th[1]
+    bysort group_num: gen g_elo_max = elo1st[1]
+    quietly summarize elo4th if h2h_rule == 0
+    scalar gd_min = r(min)
+    quietly summarize elo1st if h2h_rule == 0
+    scalar gd_max = r(max)
+    quietly summarize elo4th if h2h_rule == 1
+    scalar hh_min = r(min)
+    quietly summarize elo1st if h2h_rule == 1
+    scalar hh_max = r(max)
+    gen elo_overlap = (g_elo_min >= max(gd_min, hh_min)) & (g_elo_max <= min(gd_max, hh_max))
+end
+
+* The six specifications of one model. Before each estimation a line
+* "@@ <outcome> | <controls> | <specification>" marks it for stata_log.py.
+* Logit: the h2h_rule coefficient, then its AME (margins); Poisson: coefficient.
+capture program drop specs
+program define specs
+    args cmd y x
+    local opt = cond("`cmd'" == "logit", "vce(cluster group_num)", "vce(robust)")
+    local keys main year two three ov no26
+    local add `" "" "year_c" "year_c if third_qualify == 0" "year_c if third_qualify == 1" "year_c if elo_overlap == 1" "year_c if year < 2026" "'
+    forvalues i = 1/6 {
+        local k : word `i' of `keys'
+        local a : word `i' of `add'
+        display "@@ `y' | `x' | `k'"
+        `cmd' `y' h2h_rule `x' `a', `opt'
+        if "`cmd'" == "logit" margins, dydx(*)
+    }
+end
+
+
 * ============================================================
-* GOALS DATASET
+* GOALS DATASET (one row per goal, plus one kick-off row per group)
 * ============================================================
 
-import excel using "`base'/data/out/goals_merged.xlsx", firstrow clear
+import excel using "`base'/data/out/goals_analysis.xlsx", firstrow clear
+setup
 
-gen group_id = string(year) + "_" + stage + "_" + string(fifa_rule)
-encode group_id, gen(group_num)
-gen year_c = year - 2000
-
-* Group-level elo min and max (weakest and strongest team in each group)
-bysort year stage fifa_rule: gen g_elo_min = elo4th[1]
-bysort year stage fifa_rule: gen g_elo_max = elo1st[1]
-
-* Elo common-support filter: keep groups whose elo range falls within the
-* interval [max(wc_floor, eu_floor), min(wc_ceiling, eu_ceiling)]
-quietly summarize elo4th if fifa_rule == 1
-scalar wc_min = r(min)
-quietly summarize elo1st if fifa_rule == 1
-scalar wc_max = r(max)
-quietly summarize elo4th if fifa_rule == 0
-scalar eu_min = r(min)
-quietly summarize elo1st if fifa_rule == 0
-scalar eu_max = r(max)
-
-scalar elo_lower = max(wc_min, eu_min)
-scalar elo_upper = min(wc_max, eu_max)
-gen elo_overlap = (g_elo_min >= elo_lower) & (g_elo_max <= elo_upper)
-
-
-* -------------------------------------------------------
-* Model 1 — qual_changed = f(fifa_rule, elo_favorite, elo_underdog)
-* Logit, average marginal effects, clustered SE at group level
-* -------------------------------------------------------
-
-* Main
-logit qual_changed fifa_rule elo_favorite elo_underdog, vce(cluster group_num)
-margins, dydx(*)
-
-* With year trend and year x fifa_rule interaction
-* (Year fixed effects omitted: WC and EU alternate years, so year dummies
-*  would be collinear with fifa_rule and the treatment would be unidentified)
-logit qual_changed fifa_rule elo_favorite elo_underdog year_c, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: two qualifying teams per group
-logit qual_changed fifa_rule elo_favorite elo_underdog year_c if third_qualify == 0, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: three qualifying teams per group
-logit qual_changed fifa_rule elo_favorite elo_underdog year_c if third_qualify == 1, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 2-points rule (year <= 1992)
-logit qual_changed fifa_rule elo_favorite elo_underdog year_c if year <= 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 3-points rule (year > 1992)
-logit qual_changed fifa_rule elo_favorite elo_underdog year_c if year > 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: elo common support
-logit qual_changed fifa_rule elo_favorite elo_underdog year_c if elo_overlap == 1, vce(cluster group_num)
-margins, dydx(*)
-
-
-* -------------------------------------------------------
-* Model 2 — qual_changed = f(fifa_rule, elo1st, ..., elo4th)
-* Logit, average marginal effects, clustered SE at group level
-* -------------------------------------------------------
-
-* Main
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th, vce(cluster group_num)
-margins, dydx(*)
-
-* With year trend
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: two qualifying teams
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 0, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: three qualifying teams
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 1, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 2-points rule
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if year <= 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 3-points rule
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if year > 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: elo common support
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if elo_overlap == 1, vce(cluster group_num)
-margins, dydx(*)
-
-
-* -------------------------------------------------------
-* Model 3 — Poisson count, group level
-* Collapse to one row per group using max(qual_count)
-* -------------------------------------------------------
-
+* ------------------------------------------------------------
+* Model 3 - Poisson for the number of changes, one row per group
+* ------------------------------------------------------------
 preserve
-
 collapse (max) qual_count third_qualify elo_overlap ///
-         (first) elo1st elo2nd elo3rd elo4th year_c g_elo_min g_elo_max, ///
-         by(year stage fifa_rule)
-
-* Main
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th, vce(robust)
-
-* With year trend
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th year_c, vce(robust)
-
-* Robustness: two qualifying teams
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 0, vce(robust)
-
-* Robustness: three qualifying teams
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 1, vce(robust)
-
-* Robustness: 2-points rule
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th year_c if year <= 1992, vce(robust)
-
-* Robustness: 3-points rule
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th year_c if year > 1992, vce(robust)
-
-* Robustness: elo common support
-poisson qual_count fifa_rule elo1st elo2nd elo3rd elo4th year_c if elo_overlap == 1, vce(robust)
-
+         (first) elo1st elo2nd elo3rd elo4th year_c h2h_rule wc, by(year stage group_num)
+specs poisson qual_count "elo1st elo2nd elo3rd elo4th"
 restore
 
+* The other goal-level models use the goals only (no kick-off rows)
+drop if goal_minute == 0
 
-* -------------------------------------------------------
-* Model 4 — Logit for suspense, match-level Elo (goals dataset)
-* suspense = f(fifa_rule, elo_favorite, elo_underdog)
-* -------------------------------------------------------
+* Model 1 - qual_changed, match-level Elo
+specs logit qual_changed "elo_favorite elo_underdog"
 
-* Main
-logit suspense fifa_rule elo_favorite elo_underdog, vce(cluster group_num)
-margins, dydx(*)
+* Model 2 - qual_changed, group-level Elo
+specs logit qual_changed "elo1st elo2nd elo3rd elo4th"
 
-* With year trend
-logit suspense fifa_rule elo_favorite elo_underdog year_c, vce(cluster group_num)
-margins, dydx(*)
+* Model 4 - suspense, match-level Elo
+specs logit suspense "elo_favorite elo_underdog"
 
-* Robustness: two qualifying teams
-logit suspense fifa_rule elo_favorite elo_underdog year_c if third_qualify == 0, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: three qualifying teams
-logit suspense fifa_rule elo_favorite elo_underdog year_c if third_qualify == 1, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 2-points rule
-logit suspense fifa_rule elo_favorite elo_underdog year_c if year <= 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 3-points rule
-logit suspense fifa_rule elo_favorite elo_underdog year_c if year > 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: elo common support
-logit suspense fifa_rule elo_favorite elo_underdog year_c if elo_overlap == 1, vce(cluster group_num)
-margins, dydx(*)
-
-
-* -------------------------------------------------------
-* Model 5 — Logit for suspense, group-level Elo (goals dataset)
-* suspense = f(fifa_rule, elo1st, ..., elo4th)
-* -------------------------------------------------------
-
-* Main
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th, vce(cluster group_num)
-margins, dydx(*)
-
-* With year trend
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: two qualifying teams
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 0, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: three qualifying teams
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 1, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 2-points rule
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if year <= 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 3-points rule
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if year > 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: elo common support
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if elo_overlap == 1, vce(cluster group_num)
-margins, dydx(*)
+* Model 5 - suspense, group-level Elo
+specs logit suspense "elo1st elo2nd elo3rd elo4th"
 
 
 * ============================================================
-* MBM DATASET — Suspense model
-* suspense = f(fifa_rule, elo1st, ..., elo4th)
-* Logit, average marginal effects, clustered SE at group level
+* MINUTE-BY-MINUTE DATASET (one row per group and minute)
 * ============================================================
 
-import excel using "`base'/data/out/mbm_merged.xlsx", firstrow clear
+import excel using "`base'/data/out/mbm_analysis.xlsx", firstrow clear
+setup
 
-gen group_id = string(year) + "_" + stage + "_" + string(fifa_rule)
-encode group_id, gen(group_num)
-gen year_c = year - 2000
+display "@@ minute-by-minute dataset"
 
-bysort year stage fifa_rule: gen g_elo_min = elo4th[1]
-bysort year stage fifa_rule: gen g_elo_max = elo1st[1]
+* MBM-A - suspense
+specs logit suspense "elo1st elo2nd elo3rd elo4th"
 
-quietly summarize elo4th if fifa_rule == 1
-scalar wc_min = r(min)
-quietly summarize elo1st if fifa_rule == 1
-scalar wc_max = r(max)
-quietly summarize elo4th if fifa_rule == 0
-scalar eu_min = r(min)
-quietly summarize elo1st if fifa_rule == 0
-scalar eu_max = r(max)
-
-scalar elo_lower = max(wc_min, eu_min)
-scalar elo_upper = min(wc_max, eu_max)
-gen elo_overlap = (g_elo_min >= elo_lower) & (g_elo_max <= elo_upper)
-
-* Main
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th, vce(cluster group_num)
-margins, dydx(*)
-
-* With year trend
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: two qualifying teams
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 0, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: three qualifying teams
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 1, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 2-points rule
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if year <= 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 3-points rule
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if year > 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: elo common support
-logit suspense fifa_rule elo1st elo2nd elo3rd elo4th year_c if elo_overlap == 1, vce(cluster group_num)
-margins, dydx(*)
-
-
-* -------------------------------------------------------
-* MBM Model B — Logit for qualification change (MBM dataset)
-* qual_changed = f(fifa_rule, elo1st, ..., elo4th)
-* Logit, average marginal effects, clustered SE at group level
-* -------------------------------------------------------
-
-* Main
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th, vce(cluster group_num)
-margins, dydx(*)
-
-* With year trend
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: two qualifying teams
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 0, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: three qualifying teams
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if third_qualify == 1, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 2-points rule
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if year <= 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: 3-points rule
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if year > 1992, vce(cluster group_num)
-margins, dydx(*)
-
-* Robustness: elo common support
-logit qual_changed fifa_rule elo1st elo2nd elo3rd elo4th year_c if elo_overlap == 1, vce(cluster group_num)
-margins, dydx(*)
+* MBM-B - qual_changed
+specs logit qual_changed "elo1st elo2nd elo3rd elo4th"
 
 
 log close reg

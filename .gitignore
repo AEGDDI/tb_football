@@ -12,3 +12,4 @@
 paper/main.pdf
 # Office lock files
 ~$*
+__pycache__/

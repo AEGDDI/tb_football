@@ -5,24 +5,25 @@
 \begin{threeparttable}
 \begin{tabular}{lrrrrrrrr}
 \toprule
- & \multicolumn{4}{c}{World Cup (FIFA rules)} & \multicolumn{4}{c}{Euro (UEFA rules)} \\
+ & \multicolumn{4}{c}{Overall goal difference} & \multicolumn{4}{c}{Head-to-head} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}
  & Mean & SD & Min & Max & Mean & SD & Min & Max \\
 \midrule
-Qual.\ changed  & 0.15 & 0.36 & 0 & 1 & 0.24 & 0.43 & 0 & 1 \\
-Qual.\ count    & 0.48 & 0.81 & 0 & 4 & 0.69 & 1.11 & 0 & 6 \\
-Suspense        & 0.56 & 0.50 & 0 & 1 & 0.74 & 0.44 & 0 & 1 \\
-Elo 1st         & 1984.9 & 74.4 & 1845 & 2169 & 1993.0 & 57.3 & 1850 & 2127 \\
-Elo 2nd         & 1862.6 & 62.5 & 1678 & 1986 & 1896.0 & 72.9 & 1766 & 2043 \\
-Elo 3rd         & 1780.7 & 64.5 & 1644 & 1920 & 1833.4 & 70.6 & 1671 & 1973 \\
-Elo 4th         & 1668.2 & 76.0 & 1460 & 1852 & 1741.4 & 88.5 & 1523 & 1912 \\
+Qual.\ changed     & 0.14 & 0.35 & 0 & 1 & 0.24 & 0.43 & 0 & 1 \\
+Qual.\ count       & 0.45 & 0.76 & 0 & 4 & 0.68 & 1.10 & 0 & 6 \\
+Suspense           & 0.57 & 0.50 & 0 & 1 & 0.72 & 0.45 & 0 & 1 \\
+Elo 1st            & 1991.1 & 76.5 & 1849 & 2169 & 1989.3 & 67.9 & 1850 & 2157 \\
+Elo 2nd            & 1857.4 & 64.3 & 1678 & 1986 & 1882.8 & 74.0 & 1758 & 2043 \\
+Elo 3rd            & 1771.9 & 63.8 & 1644 & 1920 & 1799.6 & 83.7 & 1578 & 1973 \\
+Elo 4th            & 1673.8 & 72.8 & 1492 & 1852 & 1690.6 & 109.8 & 1421 & 1912 \\
 \midrule
-Observations    & \multicolumn{4}{c}{6{,}789} & \multicolumn{4}{c}{4{,}044} \\
+Observations       & \multicolumn{4}{c}{5{,}693} & \multicolumn{4}{c}{4{,}617} \\
+Groups             & \multicolumn{4}{c}{62} & \multicolumn{4}{c}{50} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} Unit of observation is a group minute on matchday~3. The dataset spans from minute~0 to minute~90 for each group, extended beyond minute~90 for groups in which at least one goal was scored in stoppage time. \textit{Qual.\ changed} equals 1 when the last goal scored up to that minute changed the set of qualifying teams (the value is carried forward until the next goal). \textit{Qual.\ count} is the cumulative number of such changes within the group up to that minute. \textit{Suspense} equals~1 when the next goal would change the qualifying composition. \textit{Elo 1st}--\textit{Elo 4th} are group-level Elo ranks from highest to lowest.
+\item \textit{Notes:} Unit of observation: a group minute on the final matchday, from minute~0 to minute~90 (later if a goal was scored in stoppage time); each minute takes the values of the last goal scored up to that minute. Overall goal difference: World Cups 1994--2022. Head-to-head: European Championships 1996--2024 and World Cup 2026. \textit{Qual.\ changed} equals~1 when the set of qualifying teams changes with the (last) goal. \textit{Qual.\ count} is the cumulative number of such changes within the group. \textit{Suspense} equals~1 when one more goal would change the set of qualifying teams. \textit{Elo 1st}--\textit{Elo 4th} are the Elo ratings of the four teams of the group, from highest to lowest.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

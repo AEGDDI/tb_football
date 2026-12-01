@@ -1,42 +1,53 @@
-"""Read the FIFA_rule estimates of regression.log (Stata) in the format of suspense_estimates.regs()."""
+"""Read the h2h_rule estimates of regression.log (Stata).
+
+regs() returns {(model, spec): (estimate, standard error, p-value, observations)}:
+model M1-M5 (goal level), A and B (minute level); spec main, year, two, three, ov, no26.
+Logit: the average marginal effect of h2h_rule; Poisson (M3): its coefficient.
+Each estimation follows a line "@@ <outcome> | <controls> | <spec>" written by regression.do.
+"""
 import re
 from pathlib import Path
 
 LOG = Path(__file__).with_name('regression.log')
-SAMPLE = {'third_qualify == 0': 'two', 'third_qualify == 1': 'three', 'year <= 1992': '2pt', 'year > 1992': '3pt', 'elo_overlap == 1': 'ov'}
+SPECS = ('main', 'year', 'two', 'three', 'ov', 'no26')
 
 
 def regs():
     t = re.sub(r'\n> ', '', LOG.read_text(encoding='utf8', errors='replace'))
-    out, cmd, n, mbm = {}, None, None, False
+    out, key, n, k, mbm = {}, None, None, 0, False
     for line in t.split('\n'):
-        mbm = mbm or 'mbm_merged' in line
-        m = re.match(r'\. (logit|poisson) (\w+) fifa_rule (.*?)(?: if (.*?))?, vce', line)
+        if line.startswith('@@ minute-by-minute'):
+            mbm = True
+            continue
+        m = re.match(r'@@ (\w+) \| (.*?) \| (\w+)\s*$', line)
         if m:
-            cmd, n, k = m.groups(), None, 0
+            y, x, spec = m.groups()
+            if y == 'qual_count':
+                model = 'M3'
+            elif mbm:
+                model = {'suspense': 'A', 'qual_changed': 'B'}[y]
+            else:
+                model = {'qual_changed': ('M1', 'M2'), 'suspense': ('M4', 'M5')}[y]['elo1st' in x]
+            key, n, k = (model, spec), None, 0
+            continue
         m = re.search(r'Number of obs\s*=\s*([\d,]+)', line)
-        if m and cmd and n is None:
+        if m and key and n is None:
             n = int(m[1].replace(',', ''))
-        m = re.match(r'\s*fifa_rule \|\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)', line)
-        if not m or not cmd:
+        m = re.match(r'\s*h2h_rule \|\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)', line)
+        if not m or not key:
             continue
         k += 1
-        kind, y, x, cond = cmd
-        if kind == 'logit' and k == 1:      # coefficient; the marginal effect comes second
+        if key[0] != 'M3' and k == 1:      # logit: the coefficient comes first, the marginal effect second
             continue
-        if kind == 'poisson':
-            model = 'M3'
-        elif mbm:
-            model = {'suspense': 'A', 'qual_changed': 'B'}[y]
-        else:
-            model = {'qual_changed': ('M1', 'M2'), 'suspense': ('M4', 'M5')}[y]['elo1st' in x]
-        key = (model, SAMPLE[cond] if cond else 'year' if 'year_c' in x else 'main')
         assert key not in out, key
         out[key] = (float(m[1]), float(m[2]), float(m[4]), n)
-    assert len(out) == 49, len(out)
+        key = None
+    assert len(out) == 42 and {s for _, s in out} == set(SPECS), len(out)
     return out
 
 
 if __name__ == '__main__':
-    for k, v in regs().items():
-        print(k, v)
+    R = regs()
+    for mod in ('M1', 'M2', 'M3', 'M4', 'M5', 'A', 'B'):
+        print(mod, '  '.join(f'{s} {R[mod, s][0]:+.3f} ({R[mod, s][1]:.3f}) p={R[mod, s][2]:.3f} n={R[mod, s][3]}'
+                             for s in SPECS))

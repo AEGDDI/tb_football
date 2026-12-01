@@ -1,7 +1,6 @@
-
 \begin{table}[H]
 \centering
-\caption{Effect of FIFA tie-breaking rule on qualification change and count}
+\caption{Effect of the head-to-head rule on qualification change and count}
 \label{tab:reg_grp}
 \begin{threeparttable}
 \small
@@ -13,31 +12,29 @@
  & (1) & (2) & (3) & (4) & (5) & (6) \\
 \midrule
 \multicolumn{7}{l}{\textit{Panel A: Main specifications}} \\[2pt]
-FIFA\_rule & $-0.097^{**}$ & $-0.083^{*}$ & $-0.065$ & $-0.043$ & $-0.331$ & $-0.271$ \\
-          & $(0.048)$ & $(0.045)$ & $(0.044)$ & $(0.041)$ & $(0.244)$ & $(0.238)$ \\[3pt]
+Head-to-head rule & $\phantom{-}0.084^{*}$ & $\phantom{-}0.050$ & $\phantom{-}0.084^{*}$ & $\phantom{-}0.035$ & $\phantom{-}0.396^{*}$ & $\phantom{-}0.260$ \\
+                  & $(0.046)$ & $(0.046)$ & $(0.049)$ & $(0.048)$ & $(0.230)$ & $(0.230)$ \\[3pt]
 Match-level Elo & \checkmark & \checkmark & -- & -- & -- & -- \\
 Group-level Elo & -- & -- & \checkmark & \checkmark & \checkmark & \checkmark \\
-Year trend  & -- & \checkmark & -- & \checkmark & -- & \checkmark \\[3pt]
-Observations    & 607 & 607 & 725 & 725 & 118 & 118 \\
+Year trend & -- & \checkmark & -- & \checkmark & -- & \checkmark \\[3pt]
+Observations & 586 & 586 & 586 & 586 & 112 & 112 \\
 \midrule
-\multicolumn{7}{l}{\textit{Panel B: Robustness, FIFA\_rule only (all specifications include year trend)}} \\[2pt]
+\multicolumn{7}{l}{\textit{Panel B: Robustness, head-to-head rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{M1} & \multicolumn{2}{c}{M2} & \multicolumn{2}{c}{M3} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Two qualifying teams    & \multicolumn{2}{c}{$-0.080^{*}$} & \multicolumn{2}{c}{$-0.034$} & \multicolumn{2}{c}{$-0.118$} \\
-                        & \multicolumn{2}{c}{$(0.045)$} & \multicolumn{2}{c}{$(0.042)$} & \multicolumn{2}{c}{$(0.306)$} \\
-Three qualifying teams  & \multicolumn{2}{c}{$-0.431$} & \multicolumn{2}{c}{$-0.554$} & \multicolumn{2}{c}{$-2.597$} \\
-                        & \multicolumn{2}{c}{$(0.627)$} & \multicolumn{2}{c}{$(0.498)$} & \multicolumn{2}{c}{$(1.921)$} \\
-2-points rule ($\le 1992$) & \multicolumn{2}{c}{$0.045$} & \multicolumn{2}{c}{$0.241$} & \multicolumn{2}{c}{$0.599$} \\
-                        & \multicolumn{2}{c}{$(0.122)$} & \multicolumn{2}{c}{$(0.166)$} & \multicolumn{2}{c}{$(0.853)$} \\
-3-points rule ($> 1992$) & \multicolumn{2}{c}{$-0.092^{*}$} & \multicolumn{2}{c}{$-0.047$} & \multicolumn{2}{c}{$-0.284$} \\
-                        & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.041)$} & \multicolumn{2}{c}{$(0.254)$} \\
-Elo common support      & \multicolumn{2}{c}{$-0.071$} & \multicolumn{2}{c}{$-0.043$} & \multicolumn{2}{c}{$-0.263$} \\
-                        & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.044)$} & \multicolumn{2}{c}{$(0.242)$} \\
+Two qualifying teams & \multicolumn{2}{c}{$\phantom{-}0.052$} & \multicolumn{2}{c}{$\phantom{-}0.039$} & \multicolumn{2}{c}{$\phantom{-}0.064$} \\
+ & \multicolumn{2}{c}{$(0.046)$} & \multicolumn{2}{c}{$(0.049)$} & \multicolumn{2}{c}{$(0.307)$} \\
+Three qualifying teams & \multicolumn{2}{c}{$\phantom{-}0.759^{*}$} & \multicolumn{2}{c}{$\phantom{-}0.841^{*}$} & \multicolumn{2}{c}{$\phantom{-}2.135$} \\
+ & \multicolumn{2}{c}{$(0.442)$} & \multicolumn{2}{c}{$(0.454)$} & \multicolumn{2}{c}{$(2.189)$} \\
+Elo common support & \multicolumn{2}{c}{$\phantom{-}0.057$} & \multicolumn{2}{c}{$\phantom{-}0.046$} & \multicolumn{2}{c}{$\phantom{-}0.289$} \\
+ & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.049)$} & \multicolumn{2}{c}{$(0.238)$} \\
+Without World Cup 2026 & \multicolumn{2}{c}{$\phantom{-}0.092^{*}$} & \multicolumn{2}{c}{$\phantom{-}0.055$} & \multicolumn{2}{c}{$\phantom{-}0.284$} \\
+ & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.048)$} & \multicolumn{2}{c}{$(0.254)$} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} M1 and M2 are logit models; coefficients are average marginal effects (AME). M3 is a Poisson model reporting log-rate coefficients. M1 controls for the Elo ratings of the stronger (\textit{elo\_fav}) and weaker (\textit{elo\_und}) team in each match. M2 and M3 include the four group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level for M1--M2; robust standard errors for M3. The outcome variable is \textit{qual\_changed} (binary) in M1--M2 and the group-level maximum of \textit{qual\_count} in M3. Panel~B reports only the FIFA\_rule estimate; all Panel~B specifications include year trend. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). M1 and M2 are logit models of \textit{qual\_changed} estimated on the goals of the final matchday; coefficients are average marginal effects (AME). M3 is a Poisson model of the number of changes in the set of qualifying teams in a group (\textit{qual\_count}), one observation per group; coefficients are log-rate coefficients. M1 controls for the Elo ratings of the stronger (\textit{elo\_fav}) and weaker (\textit{elo\_und}) team in the match of the goal; M2 and M3 for the four group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level for M1--M2 and heteroskedasticity-robust for M3. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, and the sample without the 2026 World Cup.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
