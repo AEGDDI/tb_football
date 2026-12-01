@@ -8,6 +8,11 @@ python analysis_data.py   writes data/out/goals_analysis.xlsx and data/out/mbm_a
 
 Variables added: h2h_rule (1 = head-to-head, 0 = overall goal difference) and wc (1 = World Cup).
 fifa_rule and the old h2h column are dropped to avoid confusion with h2h_rule.
+
+Robustness for the 2006 World Cup: the regulations ratified in 2003 put head-to-head first, while the rules applied
+at the tournament put overall goal difference first (changed before the tournament). h2h_rule06, suspense06,
+qual_changed06 and qual_count06 equal the main variables, except that the 2006 World Cup groups are ranked by
+head-to-head (values of the 'uefa' files).
 Run after merge.ipynb, suspense_check.py --apply and wc2026.py.
 """
 from pathlib import Path
@@ -44,6 +49,17 @@ def build(level):
     d['wc'] = d.fifa_rule
     d['h2h_rule'] = ((d.fifa_rule == 0) | (d.year == 2026)).astype(int)
     d = d.drop(columns=['fifa_rule', 'h2h'])
+    # 2006 World Cup ranked by head-to-head (robustness)
+    alt = pd.read_excel(OUT / f'wiki/men/uefa/wc/{level}_wc_uefa.xlsx')
+    alt = alt[alt.year == 2006].reset_index(drop=True)
+    ix = d.index[(d.wc == 1) & (d.year == 2006)]
+    key = ['stage', 'goal_minute'] + (['match_minute'] if level == 'mbm' else [])
+    assert (d.loc[ix, key].fillna(-1).values == alt[key].fillna(-1).values).all(), level
+    d['h2h_rule06'] = d.h2h_rule
+    d.loc[ix, 'h2h_rule06'] = 1
+    for v in ('suspense', 'qual_changed', 'qual_count'):
+        d[v + '06'] = d[v]
+        d.loc[ix, v + '06'] = alt[v].values
     d.to_excel(OUT / f'{level}_analysis.xlsx', index=False)
     g = d.groupby(['year', 'stage', 'wc']).first()
     print(f'{level}: {len(d)} rows, {len(g)} groups '

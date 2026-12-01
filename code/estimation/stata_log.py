@@ -1,7 +1,7 @@
 """Read the h2h_rule estimates of regression.log (Stata).
 
 regs() returns {(model, spec): (estimate, standard error, p-value, observations)}:
-model M1-M5 (goal level), A and B (minute level); spec main, year, two, three, ov, no26.
+model M1-M5 (goal level), A and B (minute level); spec main, year, two, three, ov, no26, no06, alt06.
 Logit: the average marginal effect of h2h_rule; Poisson (M3): its coefficient.
 Each estimation follows a line "@@ <outcome> | <controls> | <spec>" written by regression.do.
 """
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 LOG = Path(__file__).with_name('regression.log')
-SPECS = ('main', 'year', 'two', 'three', 'ov', 'no26')
+SPECS = ('main', 'year', 'two', 'three', 'ov', 'no26', 'no06', 'alt06')
 
 
 def regs():
@@ -42,7 +42,7 @@ def regs():
         assert key not in out, key
         out[key] = (float(m[1]), float(m[2]), float(m[4]), n)
         key = None
-    assert len(out) == 42 and {s for _, s in out} == set(SPECS), len(out)
+    assert len(out) == 56 and {s for _, s in out} == set(SPECS), len(out)
     return out
 
 

@@ -59,7 +59,8 @@ def paired(D, v='suspense', level='goals'):
 
 
 SPECS = (('main', None, ''), ('year', None, '+yc'), ('two', 'third_qualify == 0', '+yc'),
-         ('three', 'third_qualify == 1', '+yc'), ('ov', 'ov == 1', '+yc'), ('no26', 'year < 2026', '+yc'))
+         ('three', 'third_qualify == 1', '+yc'), ('ov', 'ov == 1', '+yc'), ('no26', 'year < 2026', '+yc'),
+         ('no06', 'year != 2006', '+yc'), ('alt06', None, '+yc'))   # alt06: 2006 World Cup ranked by head-to-head
 
 
 def regs(D):
@@ -75,15 +76,17 @@ def regs(D):
         lo, hi = d.groupby('gid').elo4th.transform('first'), d.groupby('gid').elo1st.transform('first')
         d['ov'] = ((lo >= max(d[d.h2h_rule == k].elo4th.min() for k in (0, 1)))
                    & (hi <= min(d[d.h2h_rule == k].elo1st.max() for k in (0, 1)))).astype(int)
-        g = d.groupby('gid').agg(dict(qual_count='max', third_qualify='max', ov='max', yc='first', year='first',
-                                      h2h_rule='first', elo1st='first', elo2nd='first', elo3rd='first',
-                                      elo4th='first')).reset_index()
+        g = d.groupby('gid').agg(dict(qual_count='max', qual_count06='max', third_qualify='max', ov='max', yc='first',
+                                      year='first', h2h_rule='first', h2h_rule06='first', elo1st='first',
+                                      elo2nd='first', elo3rd='first', elo4th='first')).reset_index()
         if lev == 'goals':
             d = d[d.goal_minute > 0]
         for n, y, x in models:
             b = g if n == 'M3' else d
             for k, cond, e in SPECS:
                 z = b.query(cond) if cond else b
+                if k == 'alt06':
+                    z = z.assign(**{y: z[y + '06'], 'h2h_rule': z.h2h_rule06})
                 if n == 'M3':
                     r = smf.poisson(f'{y}~h2h_rule+{x}{e}', z).fit(disp=0, maxiter=300, cov_type='HC1')
                     c, s = r.params['h2h_rule'], r.bse['h2h_rule']

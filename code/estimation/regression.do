@@ -8,7 +8,8 @@
 *          = 0 overall goal difference (World Cups 1994-2022)
 *
 * Every model: main, + year trend, and with year trend: two qualifying
-* teams, three qualifying teams, Elo common support, without World Cup 2026.
+* teams, three qualifying teams, Elo common support, without World Cup 2026,
+* without World Cup 2006, World Cup 2006 ranked by head-to-head.
 * ============================================================
 
 clear all
@@ -42,22 +43,34 @@ program define setup
     gen elo_overlap = (g_elo_min >= max(gd_min, hh_min)) & (g_elo_max <= min(gd_max, hh_max))
 end
 
-* The six specifications of one model. Before each estimation a line
+* The eight specifications of one model. Before each estimation a line
 * "@@ <outcome> | <controls> | <specification>" marks it for stata_log.py.
 * Logit: the h2h_rule coefficient, then its AME (margins); Poisson: coefficient.
+* alt06: the 2006 World Cup ranked by head-to-head (h2h_rule06 and the *06
+* outcomes are swapped in for this estimation only).
 capture program drop specs
 program define specs
     args cmd y x
     local opt = cond("`cmd'" == "logit", "vce(cluster group_num)", "vce(robust)")
-    local keys main year two three ov no26
-    local add `" "" "year_c" "year_c if third_qualify == 0" "year_c if third_qualify == 1" "year_c if elo_overlap == 1" "year_c if year < 2026" "'
-    forvalues i = 1/6 {
+    local keys main year two three ov no26 no06
+    local add `" "" "year_c" "year_c if third_qualify == 0" "year_c if third_qualify == 1" "year_c if elo_overlap == 1" "year_c if year < 2026" "year_c if year != 2006" "'
+    forvalues i = 1/7 {
         local k : word `i' of `keys'
         local a : word `i' of `add'
         display "@@ `y' | `x' | `k'"
         `cmd' `y' h2h_rule `x' `a', `opt'
         if "`cmd'" == "logit" margins, dydx(*)
     }
+    tempvar ys hs
+    gen `ys' = `y'
+    gen `hs' = h2h_rule
+    replace `y' = `y'06
+    replace h2h_rule = h2h_rule06
+    display "@@ `y' | `x' | alt06"
+    `cmd' `y' h2h_rule `x' year_c, `opt'
+    if "`cmd'" == "logit" margins, dydx(*)
+    replace `y' = `ys'
+    replace h2h_rule = `hs'
 end
 
 
@@ -72,8 +85,8 @@ setup
 * Model 3 - Poisson for the number of changes, one row per group
 * ------------------------------------------------------------
 preserve
-collapse (max) qual_count third_qualify elo_overlap ///
-         (first) elo1st elo2nd elo3rd elo4th year_c h2h_rule wc, by(year stage group_num)
+collapse (max) qual_count qual_count06 third_qualify elo_overlap ///
+         (first) elo1st elo2nd elo3rd elo4th year_c h2h_rule h2h_rule06 wc, by(year stage group_num)
 specs poisson qual_count "elo1st elo2nd elo3rd elo4th"
 restore
 

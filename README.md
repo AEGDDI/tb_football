@@ -8,7 +8,7 @@ This repository contains the data and code for a paper comparing the group-level
 
 ## Main Finding
 
-In all tournaments with three points for a win, each group ranked under the rule it applied, **suspense is 13 to 17 percentage points higher under the head-to-head rule** (logit AME, goal level p = 0.071 and 0.026, minute level p = 0.014), and goals are about 8 percentage points more likely to change the set of qualifying teams. The estimates become smaller and mostly insignificant with a year trend. The head-to-head rule was applied almost only in the European Championship, and ranking the same groups under both rules gives almost the same average suspense (Appendix A.2 of the paper).
+In all tournaments with three points for a win, each group ranked under the rule it applied, **suspense is 13 to 17 percentage points higher under the head-to-head rule** (logit AME, goal level p = 0.071 and 0.026, minute level p = 0.014), and goals are about 8 percentage points more likely to change the set of qualifying teams. The estimates become smaller and mostly insignificant with a year trend, and smaller still (2 to 6 points, not significant) when the 2006 World Cup is ranked by head-to-head, as in its original regulations (see `documents/regulations/SOURCES.md`). The head-to-head rule was applied almost only in the European Championship, and ranking the same groups under both rules gives almost the same average suspense (Appendix A.2 of the paper).
 
 ---
 

@@ -3,7 +3,7 @@
        log:  C:/Users/ALESSANDRO/Documents/GitHub/tb_football/code/estimation/r
 > egression.log
   log type:  text
- opened on:   1 Dec 2026, 14:54:59
+ opened on:   1 Dec 2026, 15:46:36
 
 . 
 . 
@@ -32,27 +32,40 @@
  15. end
 
 . 
-. * The six specifications of one model. Before each estimation a line
+. * The eight specifications of one model. Before each estimation a line
 . * "@@ <outcome> | <controls> | <specification>" marks it for stata_log.py.
 . * Logit: the h2h_rule coefficient, then its AME (margins); Poisson: coefficie
 > nt.
+. * alt06: the 2006 World Cup ranked by head-to-head (h2h_rule06 and the *06
+. * outcomes are swapped in for this estimation only).
 . capture program drop specs
 
 . program define specs
   1.     args cmd y x
   2.     local opt = cond("`cmd'" == "logit", "vce(cluster group_num)", "vce(ro
 > bust)")
-  3.     local keys main year two three ov no26
+  3.     local keys main year two three ov no26 no06
   4.     local add `" "" "year_c" "year_c if third_qualify == 0" "year_c if thi
-> rd_qualify == 1" "year_c if elo_overlap == 1" "year_c if year < 2026" "'
-  5.     forvalues i = 1/6 {
+> rd_qualify == 1" "year_c if elo_overlap == 1" "year_c if year < 2026" "year_c
+>  if year != 2006" "'
+  5.     forvalues i = 1/7 {
   6.         local k : word `i' of `keys'
   7.         local a : word `i' of `add'
   8.         display "@@ `y' | `x' | `k'"
   9.         `cmd' `y' h2h_rule `x' `a', `opt'
  10.         if "`cmd'" == "logit" margins, dydx(*)
  11.     }
- 12. end
+ 12.     tempvar ys hs
+ 13.     gen `ys' = `y'
+ 14.     gen `hs' = h2h_rule
+ 15.     replace `y' = `y'06
+ 16.     replace h2h_rule = h2h_rule06
+ 17.     display "@@ `y' | `x' | alt06"
+ 18.     `cmd' `y' h2h_rule `x' year_c, `opt'
+ 19.     if "`cmd'" == "logit" margins, dydx(*)
+ 20.     replace `y' = `ys'
+ 21.     replace h2h_rule = `hs'
+ 22. end
 
 . 
 . 
@@ -70,9 +83,9 @@
 . * ------------------------------------------------------------
 . preserve
 
-. collapse (max) qual_count third_qualify elo_overlap ///
->          (first) elo1st elo2nd elo3rd elo4th year_c h2h_rule wc, by(year stag
-> e group_num)
+. collapse (max) qual_count qual_count06 third_qualify elo_overlap ///
+>          (first) elo1st elo2nd elo3rd elo4th year_c h2h_rule h2h_rule06 wc, b
+> y(year stage group_num)
 
 . specs poisson qual_count "elo1st elo2nd elo3rd elo4th"
 @@ qual_count | elo1st elo2nd elo3rd elo4th | main
@@ -208,6 +221,54 @@ Log pseudolikelihood =  -144.0479                 Pseudo R2       =     0.0618
       year_c |   .0223345   .0117017     1.91   0.056    -.0006004    .0452695
        _cons |  -2.358378   4.807843    -0.49   0.624    -11.78158    7.064821
 ------------------------------------------------------------------------------
+@@ qual_count | elo1st elo2nd elo3rd elo4th | no06
+
+Iteration 0:   log pseudolikelihood = -154.02742  
+Iteration 1:   log pseudolikelihood = -154.02742  
+
+Poisson regression                                Number of obs   =        104
+                                                  Wald chi2(6)    =      12.96
+                                                  Prob > chi2     =     0.0437
+Log pseudolikelihood = -154.02742                 Pseudo R2       =     0.0436
+
+------------------------------------------------------------------------------
+             |               Robust
+  qual_count |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .2512138   .2327034     1.08   0.280    -.2048764     .707304
+      elo1st |  -.0012285    .001912    -0.64   0.521     -.004976    .0025191
+      elo2nd |   .0014047   .0020833     0.67   0.500    -.0026785     .005488
+      elo3rd |  -.0013179   .0018434    -0.71   0.475    -.0049309    .0022952
+      elo4th |    .003192   .0012063     2.65   0.008     .0008276    .0055564
+      year_c |   .0185522   .0114496     1.62   0.105    -.0038886    .0409929
+       _cons |  -3.429002   4.569689    -0.75   0.453    -12.38543    5.527425
+------------------------------------------------------------------------------
+(1 real change made)
+(8 real changes made)
+@@ qual_count | elo1st elo2nd elo3rd elo4th | alt06
+
+Iteration 0:   log pseudolikelihood = -164.27387  
+Iteration 1:   log pseudolikelihood = -164.27386  
+
+Poisson regression                                Number of obs   =        112
+                                                  Wald chi2(6)    =      15.90
+                                                  Prob > chi2     =     0.0143
+Log pseudolikelihood = -164.27386                 Pseudo R2       =     0.0494
+
+------------------------------------------------------------------------------
+             |               Robust
+  qual_count |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1992146   .2288937     0.87   0.384    -.2494088     .647838
+      elo1st |  -.0006141    .001892    -0.32   0.746    -.0043224    .0030943
+      elo2nd |   .0007663   .0020807     0.37   0.713    -.0033119    .0048445
+      elo3rd |  -.0012761   .0018711    -0.68   0.495    -.0049433    .0023911
+      elo4th |   .0038667    .001244     3.11   0.002     .0014285    .0063048
+      year_c |     .02214   .0113902     1.94   0.052    -.0001843    .0444644
+       _cons |  -4.718333   4.572283    -1.03   0.302    -13.67984    4.243176
+------------------------------------------------------------------------------
+(1 real change made)
+(8 real changes made)
 
 . restore
 
@@ -457,6 +518,90 @@ elo_favorite |   -.000442   .0002353    -1.88   0.060    -.0009031    .0000192
 elo_underdog |   .0003462   .0002287     1.51   0.130    -.0001021    .0007945
       year_c |   .0066878   .0025665     2.61   0.009     .0016575     .011718
 ------------------------------------------------------------------------------
+@@ qual_changed | elo_favorite elo_underdog | no06
+
+Iteration 0:   log pseudolikelihood =  -292.0065  
+Iteration 1:   log pseudolikelihood =  -280.1831  
+Iteration 2:   log pseudolikelihood = -279.90393  
+Iteration 3:   log pseudolikelihood = -279.90347  
+Iteration 4:   log pseudolikelihood = -279.90347  
+
+Logistic regression                               Number of obs   =        544
+                                                  Wald chi2(4)    =      12.71
+                                                  Prob > chi2     =     0.0128
+Log pseudolikelihood = -279.90347                 Pseudo R2       =     0.0414
+
+                            (Std. Err. adjusted for 103 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+qual_changed |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .2505551   .2858825     0.88   0.381    -.3097644    .8108746
+elo_favorite |  -.0036683   .0015519    -2.36   0.018    -.0067099   -.0006267
+elo_underdog |    .004101   .0013611     3.01   0.003     .0014332    .0067688
+      year_c |   .0284775   .0136943     2.08   0.038     .0016372    .0553178
+       _cons |  -1.891166   2.183217    -0.87   0.386    -6.170192    2.387859
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        544
+Model VCE    : Robust
+
+Expression   : Pr(qual_changed), predict()
+dy/dx w.r.t. : h2h_rule elo_favorite elo_underdog year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0421622   .0480408     0.88   0.380     -.051996    .1363204
+elo_favorite |  -.0006173   .0002489    -2.48   0.013     -.001105   -.0001295
+elo_underdog |   .0006901   .0002188     3.15   0.002     .0002612     .001119
+      year_c |   .0047921   .0023241     2.06   0.039     .0002369    .0093472
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
+@@ qual_changed | elo_favorite elo_underdog | alt06
+
+Iteration 0:   log pseudolikelihood = -308.86929  
+Iteration 1:   log pseudolikelihood =  -296.8748  
+Iteration 2:   log pseudolikelihood = -296.59084  
+Iteration 3:   log pseudolikelihood = -296.59038  
+Iteration 4:   log pseudolikelihood = -296.59038  
+
+Logistic regression                               Number of obs   =        586
+                                                  Wald chi2(4)    =      12.70
+                                                  Prob > chi2     =     0.0129
+Log pseudolikelihood = -296.59038                 Pseudo R2       =     0.0398
+
+                            (Std. Err. adjusted for 111 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+qual_changed |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1494536   .2782503     0.54   0.591     -.395907    .6948141
+elo_favorite |  -.0035881   .0015859    -2.26   0.024    -.0066964   -.0004799
+elo_underdog |    .004113   .0013599     3.02   0.002     .0014476    .0067784
+      year_c |   .0323729   .0137241     2.36   0.018     .0054743    .0592716
+       _cons |  -2.100587   2.168458    -0.97   0.333    -6.350685    2.149512
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        586
+Model VCE    : Robust
+
+Expression   : Pr(qual_changed), predict()
+dy/dx w.r.t. : h2h_rule elo_favorite elo_underdog year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0245945   .0458375     0.54   0.592    -.0652453    .1144343
+elo_favorite |  -.0005905   .0002515    -2.35   0.019    -.0010834   -.0000976
+elo_underdog |   .0006768   .0002158     3.14   0.002     .0002538    .0010999
+      year_c |   .0053274   .0022729     2.34   0.019     .0008727    .0097821
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
 
 . 
 . * Model 2 - qual_changed, group-level Elo
@@ -723,6 +868,98 @@ dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
       elo4th |   .0005689   .0002825     2.01   0.044     .0000151    .0011227
       year_c |   .0084721   .0024294     3.49   0.000     .0037106    .0132335
 ------------------------------------------------------------------------------
+@@ qual_changed | elo1st elo2nd elo3rd elo4th | no06
+
+Iteration 0:   log pseudolikelihood =  -292.0065  
+Iteration 1:   log pseudolikelihood = -279.36713  
+Iteration 2:   log pseudolikelihood = -279.09444  
+Iteration 3:   log pseudolikelihood = -279.09415  
+Iteration 4:   log pseudolikelihood = -279.09415  
+
+Logistic regression                               Number of obs   =        544
+                                                  Wald chi2(6)    =      17.91
+                                                  Prob > chi2     =     0.0065
+Log pseudolikelihood = -279.09415                 Pseudo R2       =     0.0442
+
+                            (Std. Err. adjusted for 103 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+qual_changed |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1723854   .2998016     0.57   0.565     -.415215    .7599858
+      elo1st |  -.0035536   .0023631    -1.50   0.133    -.0081851     .001078
+      elo2nd |   .0028612   .0025278     1.13   0.258    -.0020932    .0078156
+      elo3rd |  -.0022723   .0028818    -0.79   0.430    -.0079205    .0033759
+      elo4th |   .0050419   .0016203     3.11   0.002     .0018661    .0082177
+      year_c |   .0378507   .0138856     2.73   0.006     .0106354     .065066
+       _cons |  -4.503891   4.787354    -0.94   0.347    -13.88693     4.87915
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        544
+Model VCE    : Robust
+
+Expression   : Pr(qual_changed), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0289051   .0503054     0.57   0.566    -.0696916    .1275018
+      elo1st |  -.0005959   .0003876    -1.54   0.124    -.0013556    .0001638
+      elo2nd |   .0004798   .0004211     1.14   0.255    -.0003455     .001305
+      elo3rd |   -.000381   .0004834    -0.79   0.431    -.0013285    .0005665
+      elo4th |   .0008454   .0002716     3.11   0.002     .0003131    .0013777
+      year_c |   .0063467   .0023698     2.68   0.007      .001702    .0109914
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
+@@ qual_changed | elo1st elo2nd elo3rd elo4th | alt06
+
+Iteration 0:   log pseudolikelihood = -308.86929  
+Iteration 1:   log pseudolikelihood = -295.27161  
+Iteration 2:   log pseudolikelihood = -294.95692  
+Iteration 3:   log pseudolikelihood = -294.95654  
+Iteration 4:   log pseudolikelihood = -294.95654  
+
+Logistic regression                               Number of obs   =        586
+                                                  Wald chi2(6)    =      20.17
+                                                  Prob > chi2     =     0.0026
+Log pseudolikelihood = -294.95654                 Pseudo R2       =     0.0450
+
+                            (Std. Err. adjusted for 111 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+qual_changed |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1160909   .2898476     0.40   0.689    -.4519999    .6841817
+      elo1st |  -.0028588   .0022849    -1.25   0.211    -.0073371    .0016195
+      elo2nd |   .0021162   .0024681     0.86   0.391    -.0027212    .0069536
+      elo3rd |  -.0020633   .0028498    -0.72   0.469    -.0076489    .0035222
+      elo4th |   .0055161   .0015955     3.46   0.001      .002389    .0086431
+      year_c |   .0412671   .0138384     2.98   0.003     .0141443    .0683899
+       _cons |  -5.712198   4.814729    -1.19   0.235    -15.14889    3.724498
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        586
+Model VCE    : Robust
+
+Expression   : Pr(qual_changed), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0189887   .0474425     0.40   0.689    -.0739968    .1119742
+      elo1st |  -.0004676    .000369    -1.27   0.205    -.0011909    .0002556
+      elo2nd |   .0003461   .0004027     0.86   0.390    -.0004431    .0011354
+      elo3rd |  -.0003375   .0004666    -0.72   0.469     -.001252     .000577
+      elo4th |   .0009022   .0002612     3.45   0.001     .0003903    .0014142
+      year_c |     .00675   .0023009     2.93   0.003     .0022402    .0112597
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
 
 . 
 . * Model 4 - suspense, match-level Elo
@@ -959,6 +1196,88 @@ elo_favorite |  -9.19e-06   .0002847    -0.03   0.974    -.0005672    .0005488
 elo_underdog |    .000394   .0003424     1.15   0.250    -.0002772    .0010652
       year_c |   .0078832   .0041992     1.88   0.060    -.0003471    .0161136
 ------------------------------------------------------------------------------
+@@ suspense | elo_favorite elo_underdog | no06
+
+Iteration 0:   log pseudolikelihood = -373.53129  
+Iteration 1:   log pseudolikelihood =  -362.8526  
+Iteration 2:   log pseudolikelihood = -362.83506  
+Iteration 3:   log pseudolikelihood = -362.83506  
+
+Logistic regression                               Number of obs   =        544
+                                                  Wald chi2(4)    =       6.87
+                                                  Prob > chi2     =     0.1429
+Log pseudolikelihood = -362.83506                 Pseudo R2       =     0.0286
+
+                            (Std. Err. adjusted for 103 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+    suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .2645249   .3314524     0.80   0.425    -.3851099    .9141596
+elo_favorite |  -.0009928   .0011709    -0.85   0.397    -.0032878    .0013022
+elo_underdog |   .0027585   .0014771     1.87   0.062    -.0001365    .0056536
+      year_c |   .0275414   .0171225     1.61   0.108    -.0060182    .0611009
+       _cons |  -3.127241   2.690838    -1.16   0.245    -8.401186    2.146705
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        544
+Model VCE    : Robust
+
+Expression   : Pr(suspense), predict()
+dy/dx w.r.t. : h2h_rule elo_favorite elo_underdog year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0627461   .0777338     0.81   0.420    -.0896094    .2151016
+elo_favorite |  -.0002355    .000278    -0.85   0.397    -.0007804    .0003094
+elo_underdog |   .0006543   .0003394     1.93   0.054    -.0000109    .0013196
+      year_c |   .0065329   .0039165     1.67   0.095    -.0011432     .014209
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
+@@ suspense | elo_favorite elo_underdog | alt06
+
+Iteration 0:   log pseudolikelihood = -404.04855  
+Iteration 1:   log pseudolikelihood =  -394.5533  
+Iteration 2:   log pseudolikelihood = -394.54265  
+Iteration 3:   log pseudolikelihood = -394.54265  
+
+Logistic regression                               Number of obs   =        586
+                                                  Wald chi2(4)    =       5.86
+                                                  Prob > chi2     =     0.2101
+Log pseudolikelihood = -394.54265                 Pseudo R2       =     0.0235
+
+                            (Std. Err. adjusted for 111 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+    suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1438827   .3203763     0.45   0.653    -.4840433    .7718087
+elo_favorite |  -.0002771   .0011137    -0.25   0.803      -.00246    .0019057
+elo_underdog |   .0022285   .0013584     1.64   0.101    -.0004339    .0048908
+      year_c |   .0301587   .0167448     1.80   0.072    -.0026605    .0629779
+       _cons |  -3.594306   2.563367    -1.40   0.161    -8.618413      1.4298
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        586
+Model VCE    : Robust
+
+Expression   : Pr(suspense), predict()
+dy/dx w.r.t. : h2h_rule elo_favorite elo_underdog year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0345668   .0766298     0.45   0.652    -.1156249    .1847585
+elo_favorite |  -.0000666   .0002678    -0.25   0.804    -.0005915    .0004583
+elo_underdog |   .0005354   .0003196     1.68   0.094     -.000091    .0011617
+      year_c |   .0072454   .0038619     1.88   0.061    -.0003237    .0148146
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
 
 . 
 . * Model 5 - suspense, group-level Elo
@@ -1219,6 +1538,96 @@ dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
       elo4th |   .0010548   .0005288     1.99   0.046     .0000184    .0020911
       year_c |   .0100001   .0043226     2.31   0.021     .0015279    .0184722
 ------------------------------------------------------------------------------
+@@ suspense | elo1st elo2nd elo3rd elo4th | no06
+
+Iteration 0:   log pseudolikelihood = -373.53129  
+Iteration 1:   log pseudolikelihood =  -353.9774  
+Iteration 2:   log pseudolikelihood = -353.91326  
+Iteration 3:   log pseudolikelihood = -353.91326  
+
+Logistic regression                               Number of obs   =        544
+                                                  Wald chi2(6)    =      14.21
+                                                  Prob > chi2     =     0.0273
+Log pseudolikelihood = -353.91326                 Pseudo R2       =     0.0525
+
+                            (Std. Err. adjusted for 103 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+    suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .2430813   .3547803     0.69   0.493    -.4522752    .9384379
+      elo1st |  -.0043942   .0022936    -1.92   0.055    -.0088896    .0001011
+      elo2nd |  -.0001862   .0029237    -0.06   0.949    -.0059165    .0055442
+      elo3rd |  -.0011393   .0031163    -0.37   0.715    -.0072473    .0049686
+      elo4th |   .0049266   .0022771     2.16   0.030     .0004637    .0093896
+      year_c |   .0396098   .0189024     2.10   0.036     .0025618    .0766577
+       _cons |   2.529111   5.539411     0.46   0.648    -8.327935    13.38616
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        544
+Model VCE    : Robust
+
+Expression   : Pr(suspense), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0557556   .0810225     0.69   0.491    -.1030455    .2145568
+      elo1st |  -.0010079   .0005151    -1.96   0.050    -.0020174    1.59e-06
+      elo2nd |  -.0000427   .0006706    -0.06   0.949     -.001357    .0012716
+      elo3rd |  -.0002613   .0007136    -0.37   0.714    -.0016599    .0011372
+      elo4th |     .00113   .0004996     2.26   0.024     .0001508    .0021092
+      year_c |   .0090853   .0040916     2.22   0.026      .001066    .0171046
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
+@@ suspense | elo1st elo2nd elo3rd elo4th | alt06
+
+Iteration 0:   log pseudolikelihood = -404.04855  
+Iteration 1:   log pseudolikelihood =  -383.8717  
+Iteration 2:   log pseudolikelihood = -383.81272  
+Iteration 3:   log pseudolikelihood = -383.81271  
+
+Logistic regression                               Number of obs   =        586
+                                                  Wald chi2(6)    =      13.20
+                                                  Prob > chi2     =     0.0400
+Log pseudolikelihood = -383.81271                 Pseudo R2       =     0.0501
+
+                            (Std. Err. adjusted for 111 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+    suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1389723   .3417044     0.41   0.684    -.5307562    .8087007
+      elo1st |  -.0033935   .0022358    -1.52   0.129    -.0077757    .0009887
+      elo2nd |  -.0009771    .002801    -0.35   0.727    -.0064669    .0045128
+      elo3rd |  -.0007776   .0030531    -0.25   0.799    -.0067616    .0052065
+      elo4th |   .0053042   .0021789     2.43   0.015     .0010336    .0095749
+      year_c |   .0433605   .0182582     2.37   0.018     .0075751    .0791459
+       _cons |    .687442   5.587722     0.12   0.902    -10.26429    11.63918
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =        586
+Model VCE    : Robust
+
+Expression   : Pr(suspense), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0321645   .0789072     0.41   0.684    -.1224908    .1868198
+      elo1st |  -.0007854   .0005121    -1.53   0.125     -.001789    .0002182
+      elo2nd |  -.0002261   .0006473    -0.35   0.727    -.0014949    .0010426
+      elo3rd |    -.00018   .0007054    -0.26   0.799    -.0015625    .0012025
+      elo4th |   .0012276   .0004734     2.59   0.010     .0002998    .0021555
+      year_c |   .0100356   .0039568     2.54   0.011     .0022804    .0177908
+------------------------------------------------------------------------------
+(1 real change made)
+(42 real changes made)
 
 . 
 . 
@@ -1296,13 +1705,13 @@ Log pseudolikelihood = -6371.4663                 Pseudo R2       =     0.0565
              |               Robust
     suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
 -------------+----------------------------------------------------------------
-    h2h_rule |   .5267527   .3654074     1.44   0.149    -.1894326    1.242938
+    h2h_rule |   .5267526   .3654074     1.44   0.149    -.1894327    1.242938
       elo1st |  -.0015804   .0022803    -0.69   0.488    -.0060497    .0028888
       elo2nd |  -.0031647   .0032109    -0.99   0.324    -.0094579    .0031286
       elo3rd |  -.0014146   .0029448    -0.48   0.631    -.0071863    .0043571
       elo4th |   .0049174    .002023     2.43   0.015     .0009523    .0088825
       year_c |     .03201   .0184963     1.73   0.084     -.004242     .068262
-       _cons |   3.321183   5.713058     0.58   0.561    -7.876205    14.51857
+       _cons |   3.321182   5.713058     0.58   0.561    -7.876206    14.51857
 ------------------------------------------------------------------------------
 
 Average marginal effects                          Number of obs   =      10310
@@ -1315,7 +1724,7 @@ dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
              |            Delta-method
              |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
 -------------+----------------------------------------------------------------
-    h2h_rule |   .1129403   .0772024     1.46   0.143    -.0383736    .2642541
+    h2h_rule |   .1129402   .0772024     1.46   0.143    -.0383736    .2642541
       elo1st |  -.0003389   .0004882    -0.69   0.488    -.0012958    .0006181
       elo2nd |  -.0006785   .0006816    -1.00   0.320    -.0020145    .0006575
       elo3rd |  -.0003033     .00063    -0.48   0.630    -.0015382    .0009316
@@ -1428,13 +1837,13 @@ Log pseudolikelihood = -6191.4874                 Pseudo R2       =     0.0602
              |               Robust
     suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
 -------------+----------------------------------------------------------------
-    h2h_rule |    .461068   .3763228     1.23   0.221    -.2765112    1.198647
+    h2h_rule |   .4610681   .3763228     1.23   0.221    -.2765111    1.198647
       elo1st |   -.001093   .0024266    -0.45   0.652    -.0058491    .0036632
       elo2nd |  -.0040664    .003242    -1.25   0.210    -.0104206    .0022878
       elo3rd |  -.0008986   .0031568    -0.28   0.776    -.0070858    .0052886
       elo4th |   .0057394   .0022291     2.57   0.010     .0013705    .0101083
       year_c |   .0309178   .0188573     1.64   0.101    -.0060419    .0678774
-       _cons |    1.74769   6.413382     0.27   0.785    -10.82231    14.31769
+       _cons |   1.747691   6.413382     0.27   0.785    -10.82231    14.31769
 ------------------------------------------------------------------------------
 
 Average marginal effects                          Number of obs   =      10035
@@ -1498,6 +1907,97 @@ dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
       elo4th |   .0009844   .0004566     2.16   0.031     .0000896    .0018792
       year_c |   .0083371    .004016     2.08   0.038      .000466    .0162082
 ------------------------------------------------------------------------------
+@@ suspense | elo1st elo2nd elo3rd elo4th | no06
+
+Iteration 0:   log pseudolikelihood = -6131.1392  
+Iteration 1:   log pseudolikelihood = -5851.6757  
+Iteration 2:   log pseudolikelihood = -5849.4411  
+Iteration 3:   log pseudolikelihood = -5849.4405  
+Iteration 4:   log pseudolikelihood = -5849.4405  
+
+Logistic regression                               Number of obs   =       9582
+                                                  Wald chi2(6)    =      11.99
+                                                  Prob > chi2     =     0.0623
+Log pseudolikelihood = -5849.4405                 Pseudo R2       =     0.0459
+
+                            (Std. Err. adjusted for 104 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+    suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |    .366469   .3741541     0.98   0.327    -.3668596    1.099798
+      elo1st |    -.00285   .0023336    -1.22   0.222    -.0074237    .0017237
+      elo2nd |  -.0022467   .0033657    -0.67   0.504    -.0088435      .00435
+      elo3rd |  -.0011826   .0030962    -0.38   0.702    -.0072511    .0048859
+      elo4th |   .0044397   .0021601     2.06   0.040      .000206    .0086733
+      year_c |   .0313902   .0188424     1.67   0.096    -.0055402    .0683206
+       _cons |   4.674067   5.955385     0.78   0.433    -6.998273    16.34641
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =       9582
+Model VCE    : Robust
+
+Expression   : Pr(suspense), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0772645   .0783831     0.99   0.324    -.0763635    .2308926
+      elo1st |  -.0006009   .0004882    -1.23   0.218    -.0015577    .0003559
+      elo2nd |  -.0004737   .0007064    -0.67   0.502    -.0018582    .0009108
+      elo3rd |  -.0002493   .0006518    -0.38   0.702    -.0015268    .0010281
+      elo4th |    .000936   .0004434     2.11   0.035     .0000669    .0018051
+      year_c |   .0066182   .0038303     1.73   0.084    -.0008892    .0141255
+------------------------------------------------------------------------------
+(39 real changes made)
+(728 real changes made)
+@@ suspense | elo1st elo2nd elo3rd elo4th | alt06
+
+Iteration 0:   log pseudolikelihood = -6730.6191  
+Iteration 1:   log pseudolikelihood = -6437.4722  
+Iteration 2:   log pseudolikelihood = -6435.6807  
+Iteration 3:   log pseudolikelihood = -6435.6804  
+
+Logistic regression                               Number of obs   =      10310
+                                                  Wald chi2(6)    =      10.89
+                                                  Prob > chi2     =     0.0918
+Log pseudolikelihood = -6435.6804                 Pseudo R2       =     0.0438
+
+                            (Std. Err. adjusted for 112 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+    suspense |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .1617624   .3498776     0.46   0.644    -.5239852    .8475099
+      elo1st |  -.0018974    .002281    -0.83   0.406    -.0063681    .0025733
+      elo2nd |  -.0029201   .0031814    -0.92   0.359    -.0091555    .0033153
+      elo3rd |  -.0008749   .0030551    -0.29   0.775    -.0068628    .0051131
+      elo4th |   .0046929   .0021017     2.23   0.026     .0005737    .0088122
+      year_c |   .0379485    .017922     2.12   0.034     .0028221    .0730749
+       _cons |   2.998826   5.836407     0.51   0.607    -8.440322    14.43797
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =      10310
+Model VCE    : Robust
+
+Expression   : Pr(suspense), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0351223   .0758696     0.46   0.643    -.1135794     .183824
+      elo1st |   -.000412    .000493    -0.84   0.403    -.0013783    .0005544
+      elo2nd |   -.000634   .0006851    -0.93   0.355    -.0019769    .0007088
+      elo3rd |    -.00019   .0006621    -0.29   0.774    -.0014877    .0011078
+      elo4th |   .0010189   .0004375     2.33   0.020     .0001615    .0018764
+      year_c |   .0082395   .0037023     2.23   0.026     .0009832    .0154958
+------------------------------------------------------------------------------
+(39 real changes made)
+(728 real changes made)
 
 . 
 . * MBM-B - qual_changed
@@ -1764,6 +2264,98 @@ dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
       elo4th |   .0003334   .0003218     1.04   0.300    -.0002973    .0009642
       year_c |   .0039237   .0022802     1.72   0.085    -.0005453    .0083928
 ------------------------------------------------------------------------------
+@@ qual_changed | elo1st elo2nd elo3rd elo4th | no06
+
+Iteration 0:   log pseudolikelihood = -4712.7755  
+Iteration 1:   log pseudolikelihood = -4593.6973  
+Iteration 2:   log pseudolikelihood = -4591.6729  
+Iteration 3:   log pseudolikelihood = -4591.6717  
+Iteration 4:   log pseudolikelihood = -4591.6717  
+
+Logistic regression                               Number of obs   =       9582
+                                                  Wald chi2(6)    =       7.28
+                                                  Prob > chi2     =     0.2959
+Log pseudolikelihood = -4591.6717                 Pseudo R2       =     0.0257
+
+                            (Std. Err. adjusted for 104 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+qual_changed |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .5231364   .3049139     1.72   0.086    -.0744839    1.120757
+      elo1st |  -.0020136   .0025208    -0.80   0.424    -.0069542     .002927
+      elo2nd |    .000927   .0026186     0.35   0.723    -.0042052    .0060593
+      elo3rd |  -.0035453   .0027571    -1.29   0.198    -.0089491    .0018585
+      elo4th |    .003021   .0019336     1.56   0.118    -.0007687    .0068107
+      year_c |    .012946   .0141968     0.91   0.362    -.0148792    .0407713
+       _cons |   1.633505   5.920569     0.28   0.783    -9.970597    13.23761
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =       9582
+Model VCE    : Robust
+
+Expression   : Pr(qual_changed), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0797184   .0456905     1.74   0.081    -.0098334    .1692702
+      elo1st |  -.0003068   .0003882    -0.79   0.429    -.0010678    .0004541
+      elo2nd |   .0001413      .0004     0.35   0.724    -.0006427    .0009252
+      elo3rd |  -.0005403   .0004183    -1.29   0.197    -.0013601    .0002796
+      elo4th |   .0004604   .0002878     1.60   0.110    -.0001037    .0010244
+      year_c |   .0019728   .0021542     0.92   0.360    -.0022494     .006195
+------------------------------------------------------------------------------
+(4 real changes made)
+(728 real changes made)
+@@ qual_changed | elo1st elo2nd elo3rd elo4th | alt06
+
+Iteration 0:   log pseudolikelihood = -4939.8134  
+Iteration 1:   log pseudolikelihood = -4812.9305  
+Iteration 2:   log pseudolikelihood =   -4810.66  
+Iteration 3:   log pseudolikelihood = -4810.6585  
+Iteration 4:   log pseudolikelihood = -4810.6585  
+
+Logistic regression                               Number of obs   =      10310
+                                                  Wald chi2(6)    =       7.34
+                                                  Prob > chi2     =     0.2909
+Log pseudolikelihood = -4810.6585                 Pseudo R2       =     0.0261
+
+                            (Std. Err. adjusted for 112 clusters in group_num)
+------------------------------------------------------------------------------
+             |               Robust
+qual_changed |      Coef.   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .3745832   .3062724     1.22   0.221    -.2256997    .9748661
+      elo1st |  -.0015365    .002552    -0.60   0.547    -.0065384    .0034653
+      elo2nd |   .0005012    .002611     0.19   0.848    -.0046163    .0056188
+      elo3rd |  -.0034466    .002808    -1.23   0.220    -.0089502     .002057
+      elo4th |   .0040057   .0018674     2.15   0.032     .0003457    .0076656
+      year_c |   .0214572   .0140691     1.53   0.127    -.0061177    .0490321
+       _cons |  -.4415227    5.96802    -0.07   0.941    -12.13863    11.25558
+------------------------------------------------------------------------------
+
+Average marginal effects                          Number of obs   =      10310
+Model VCE    : Robust
+
+Expression   : Pr(qual_changed), predict()
+dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   Std. Err.      z    P>|z|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+    h2h_rule |   .0551122   .0443879     1.24   0.214    -.0318865    .1421109
+      elo1st |  -.0002261   .0003791    -0.60   0.551    -.0009691     .000517
+      elo2nd |   .0000737   .0003847     0.19   0.848    -.0006803    .0008278
+      elo3rd |  -.0005071   .0004121    -1.23   0.219    -.0013149    .0003007
+      elo4th |   .0005894   .0002675     2.20   0.028      .000065    .0011137
+      year_c |    .003157   .0020626     1.53   0.126    -.0008856    .0071996
+------------------------------------------------------------------------------
+(4 real changes made)
+(728 real changes made)
 
 . 
 . 
@@ -1772,5 +2364,5 @@ dy/dx w.r.t. : h2h_rule elo1st elo2nd elo3rd elo4th year_c
        log:  C:/Users/ALESSANDRO/Documents/GitHub/tb_football/code/estimation/r
 > egression.log
   log type:  text
- closed on:   1 Dec 2026, 14:55:33
+ closed on:   1 Dec 2026, 15:47:01
 -------------------------------------------------------------------------------

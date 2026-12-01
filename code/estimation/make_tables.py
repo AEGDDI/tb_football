@@ -48,7 +48,7 @@ def nobs(n):
 
 
 ROB = (('Two qualifying teams', 'two'), ('Three qualifying teams', 'three'), ('Elo common support', 'ov'),
-       ('Without World Cup 2026', 'no26'))
+       ('Without World Cup 2026', 'no26'), ('Without World Cup 2006', 'no06'), ('World Cup 2006 as head-to-head', 'alt06'))
 
 
 def regtable(name, label, caption, models, heads, controls, notes):
@@ -85,7 +85,8 @@ def regtable(name, label, caption, models, heads, controls, notes):
 COMMON = (f'\\textit{{Head-to-head rule}} equals 1 for groups ranked by {H2H} results ({SAMPLE_H2H}) and 0 for groups '
           f'ranked by {GD} ({SAMPLE_GD}). ')
 PANEL_B = ('Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups '
-           'whose Elo ratings lie within the range of both rules, and the sample without the 2026 World Cup. ')
+           'whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, '
+           'and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003. ')
 CHK = r'\checkmark'
 regtable('reg_grp.tex', 'tab:reg_grp', 'Effect of the head-to-head rule on qualification change and count', ('M1', 'M2', 'M3'),
          [('M1: Logit (AME)', 'M2: Logit (AME)', 'M3: Poisson (coef)'),
