@@ -103,17 +103,22 @@ def state(res, rule, thirds, pair, group_only=False):
         row.update({p: t, p + '_points': full[t][0], p + '_goals_diff': full[t][1], p + '_goals_scored': full[t][2],
                     p + '_last_game_points': WIN * (x > y) + (x == y), p + '_last_game_goals_diff': x - y})
     a, b = POS[len(qual) - 1], POS[len(qual)] if len(qual) < 4 else None
-    susp = 0
+    chg = []
     for t in ranked:   # one more goal by each team, in its last match
         r2 = {m: (v[0] + (m in pair and m[0] == t), v[1] + (m in pair and m[1] == t)) for m, v in res.items()}
-        susp |= (cut(order(r2, rule, WIN)[0], 2 + tq) if group_only else outcome(r2, rule, thirds)[0]) != now
+        new = cut(order(r2, rule, WIN)[0], 2 + tq) if group_only else outcome(r2, rule, thirds)[0]
+        if new != now:
+            chg.append((t, sorted(map(sorted, new))))
     row.update(third_qualify=tq, qualified_teams=str(qual),
                pts_diff=row[b + '_points'] - row[a + '_points'] if b else None,
-               gls_diff=row[b + '_goals_diff'] - row[a + '_goals_diff'] if b else None, suspense=int(susp))
+               gls_diff=row[b + '_goals_diff'] - row[a + '_goals_diff'] if b else None, suspense=int(bool(chg)),
+               now=sorted(map(sorted, now)), chg=chg,   # details for the goal-by-goal document
+               score='; '.join(f'{h} {res[h, a][0]}–{res[h, a][1]} {a}' for h, a in pair))
     return row
 
 
-def build(G, elo, rule, unplayed='zero', group_only=False):
+def build(G, elo, rule, unplayed='zero', group_only=False, details=False):
+    """details: also return now (possible sets of qualified teams), chg (the goals that change them) and score."""
     rows = []
     for st in sorted(G):
         g = G[st]
@@ -137,7 +142,7 @@ def build(G, elo, rule, unplayed='zero', group_only=False):
     d['qual_count'] = d.groupby('stage').qual_changed.cumsum()
     d['new_top_teams'] = d['h2h'] = None
     cols = list(pd.read_excel(OUT / 'fifa/wc/goals_wc_fifa.xlsx', nrows=0).columns)
-    return d[cols]
+    return d[cols + ['now', 'chg', 'score']] if details else d[cols]
 
 
 def minutes(g):

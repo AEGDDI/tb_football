@@ -33,14 +33,7 @@ Tournaments with three points for a win, each ranked under the rule it applied:
 
 Data were scraped from Wikipedia and cross-checked against official FIFA and UEFA sources. Elo ratings (day before each tournament) are from [international-football.net](https://www.international-football.net/). For the paired comparison of the Appendix, every group is also ranked under the other rule.
 
-```
-data/in/                 Raw goals by match, Elo ratings, cards and substitutions; 2026 World Cup inputs
-data/out/wiki/men/       Final-matchday datasets (goals and minute-by-minute), every group under each rule
-  fifa/                  overall goal difference rule
-  uefa/                  head-to-head rule
-data/out/*_merged.xlsx   World Cup under overall goal difference, Euro under head-to-head, all editions
-data/out/*_analysis.xlsx Analysis sample (1994-2026), with h2h_rule and wc
-```
+The suspense value of every goal row, with the reason, is explained group by group in `documents/suspense_by_goal.docx`.
 
 ---
 
@@ -65,23 +58,50 @@ N = 586 goals, 10,310 group minutes, 112 groups. \* p < 0.10, \*\* p < 0.05.
 
 ---
 
-## Code
+## Repository Structure
 
-| File | Purpose |
-|---|---|
-| `code/wiki/men/` | Data construction notebooks (both rules), World Cups up to 2022 and Euros |
-| `code/merge/merge.ipynb` | Merged files (`goals_merged.xlsx`, `mbm_merged.xlsx`) |
-| `code/wiki/suspense_check.py` | Suspense indicator. `--apply` writes it, with the corrections of `data_fixes.py`, in the data files |
-| `code/wiki/suspense_recheck.py` | Independent recomputation of every goal row |
-| `code/scrape/wc2026.py` | 2026 World Cup: matches, goals, published tables and Elo ratings |
-| `code/wiki/wc2026.py` | 2026 World Cup datasets under both rules, checked against the published tables |
-| `code/merge/analysis_data.py` | Analysis sample (`goals_analysis.xlsx`, `mbm_analysis.xlsx`) |
-| `code/estimation/regression.do` | Regressions of the paper (Stata), writes `regression.log` |
-| `code/estimation/stata_log.py` | Reads `regression.log` for the tables |
-| `code/estimation/suspense_estimates.py` | Paired tests, robustness, correlations and a Python check of the regressions |
-| `code/estimation/make_tables.py` | LaTeX tables and figures of the paper |
-| `code/paper_docx.py` | Word version of the paper from `paper/main.tex` (pandoc) |
-| `presentation/` | Slides |
-| `paper/main.tex` | Paper source (master version) |
+```
+code/
+  scrape/
+    scraping.ipynb, scraping_functions.ipynb   Goals of every group match from Wikipedia (World Cup 1990 from fifa.csv)
+    elo.ipynb                                  Elo ratings, day before each tournament
+    cards_subs.ipynb                           Cards and substitutions (inputs of the data notebooks)
+    wc2026.py                                  2026 World Cup: matches, goals, published tables, Elo ratings
+  wiki/
+    functions_fifa.ipynb, functions_uefa.ipynb Ranking functions of the data notebooks
+    men/fifa/, men/uefa/                       Data notebooks: World Cup and Euro under each rule
+    suspense_check.py                          Suspense indicator; --apply writes it in the data files
+    data_fixes.py                              Corrections applied by suspense_check.py --apply
+    suspense_recheck.py                        Independent recomputation of every goal row
+    wc2026.py                                  2026 World Cup datasets under both rules, checked against the published tables
+  merge/
+    merge.ipynb                                goals_merged.xlsx, mbm_merged.xlsx
+    analysis_data.py                           Analysis sample 1994-2026 (goals_analysis.xlsx, mbm_analysis.xlsx)
+  estimation/
+    regression.do, regression.log              Regressions of the paper (Stata)
+    stata_log.py                               Reads regression.log for the tables
+    suspense_estimates.py                      Paired tests, robustness, correlations, Python check of the regressions
+    make_tables.py                             LaTeX tables and figures of the paper
+  paper_docx.py                                Word version of the paper from paper/main.tex (pandoc)
+  suspense_doc.py                              documents/suspense_by_goal.docx
+data/
+  in/                                          Goals by match (World Cup, Euro, 2026), Elo ratings, cards and
+                                               substitutions, 2026 published tables, fifa.csv (World Cup 1990)
+  out/wiki/men/fifa/, uefa/                    Final matchday, every group under overall goal difference (fifa)
+                                               and head-to-head (uefa): goals, minute-by-minute, third-placed teams
+  out/goals_merged.xlsx, mbm_merged.xlsx       World Cup under goal difference, Euro under head-to-head, all editions
+  out/goals_analysis.xlsx, mbm_analysis.xlsx   Analysis sample, with h2h_rule and wc
+documents/
+  regulations/                                 FIFA and UEFA tournament regulations
+  suspense_by_goal.docx                        Suspense value of every goal row, with the reason
+literature review/                             Articles cited in the paper
+paper/
+  main.tex, reference.bib, apa.csl             Paper source (master version)
+  tables/, images/                             Written by make_tables.py
+  tb_football_<date>.docx                      Word version (paper_docx.py)
+presentation/
+  tb_football_slides.tex, .pdf                 Slides
+  make_figures.py, figures/                    Slide figures
+```
 
-**Order:** notebooks, `merge.ipynb`, `python code/wiki/suspense_check.py --apply`, `python code/wiki/suspense_recheck.py`, `python code/scrape/wc2026.py`, `python code/wiki/wc2026.py`, `python code/merge/analysis_data.py`, `regression.do` (Stata), `python code/estimation/suspense_estimates.py estimates.pkl`, `python code/estimation/make_tables.py estimates.pkl`, compile `paper/main.tex`, `python code/paper_docx.py paper/tb_football_<date>.docx`. The notebooks still contain the first version of the suspense logic, so `--apply` must be run after them (the last cell of `merge.ipynb` does it).
+**Order:** notebooks, `merge.ipynb`, `python code/wiki/suspense_check.py --apply`, `python code/wiki/suspense_recheck.py`, `python code/scrape/wc2026.py`, `python code/wiki/wc2026.py`, `python code/merge/analysis_data.py`, `regression.do` (Stata), `python code/estimation/suspense_estimates.py estimates.pkl`, `python code/estimation/make_tables.py estimates.pkl`, compile `paper/main.tex`, `python code/paper_docx.py paper/tb_football_<date>.docx`, `python code/suspense_doc.py`, `python presentation/make_figures.py`. The notebooks still contain the first version of the suspense logic, so `--apply` must be run after them (the last cell of `merge.ipynb` does it).

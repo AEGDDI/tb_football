@@ -188,7 +188,8 @@ def run(comp, rule, unplayed='zero'):
                 if new != now:
                     ti2, fu2 = order(r2, rule, win)
                     chg.append((t, sorted(map(sorted, new)), [' = '.join(b) for b in ti2], {a: tuple(v) for a, v in fu2.items()}))
-            out[i] = dict(v=int(bool(chg)), now=sorted(map(sorted, now)), chg=chg, notes='; '.join(notes), thirds=who)
+            out[i] = dict(v=int(bool(chg)), now=sorted(map(sorted, now)), chg=chg, notes='; '.join(notes), thirds=who,
+                          score='; '.join(f'{h} {score[h]}–{score[a]} {a}' for h, a in pair))
         for h, a in pair:
             if (prev[h], prev[a]) != M[y, st][h, a]:
                 log.append((y, st, 'final score', h, a, prev[h], prev[a], 'input', M[y, st][h, a]))
