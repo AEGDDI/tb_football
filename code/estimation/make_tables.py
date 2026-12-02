@@ -51,8 +51,21 @@ ROB = (('Two qualifying teams', 'two'), ('Three qualifying teams', 'three'), ('E
        ('Without World Cup 2026', 'no26'), ('Without World Cup 2006', 'no06'), ('World Cup 2006 as head-to-head', 'alt06'))
 
 
-def regtable(name, label, caption, models, heads, controls, notes):
-    """Panel A: main and + year trend for each model; Panel B: robustness with year trend."""
+F = stata_log.full()
+# Panel A rows: variable, label, scale (Elo effects per 100 rating points)
+VARS = (('h2h_rule', 'Head-to-head rule', 1),
+        ('elo_favorite', r'Elo, stronger team in the match (\textit{elo\_fav})', 100),
+        ('elo_underdog', r'Elo, weaker team in the match (\textit{elo\_und})', 100),
+        ('elo1st', r'Elo, strongest team in the group (\textit{elo1st})', 100),
+        ('elo2nd', r'Elo, second (\textit{elo2nd})', 100),
+        ('elo3rd', r'Elo, third (\textit{elo3rd})', 100),
+        ('elo4th', r'Elo, weakest team in the group (\textit{elo4th})', 100),
+        ('year_c', 'Year trend (years since 2000)', 1),
+        ('_cons', 'Constant', 1))
+
+
+def regtable(name, label, caption, models, heads, notes):
+    """Panel A: every regressor, main and + year trend for each model; Panel B: robustness with year trend."""
     k = len(models)
     cols = 'l ' + ' '.join(['cc'] * k)
     span = ''.join(f'\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}' for i in range(k))
@@ -62,13 +75,16 @@ def regtable(name, label, caption, models, heads, controls, notes):
         L.append(' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x}}}' for x in h) + ' ' + BS)
     L += [span, ' & ' + ' & '.join(f'({i})' for i in range(1, 2 * k + 1)) + ' ' + BS, r'\midrule',
           f'\\multicolumn{{{2 * k + 1}}}{{l}}{{\\textit{{Panel A: Main specifications}}}} {BS}[2pt]']
-    a = [est(Q[m, s]) for m in models for s in ('main', 'year')]
-    L.append('Head-to-head rule & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
-    L.append('                  & ' + ' & '.join(x[1] for x in a) + ' ' + BS + '[3pt]')
-    for lab, marks in controls:
-        L.append(f'{lab} & ' + ' & '.join(marks) + ' ' + BS)
-    L.append('Year trend & ' + ' & '.join(['--', r'\checkmark'] * k) + ' ' + BS + '[3pt]')
-    L.append('Observations & ' + ' & '.join(nobs(Q[m, s][3]) for m in models for s in ('main', 'year')) + ' ' + BS)
+    cols_a = [F[m, s] for m in models for s in ('main', 'year')]
+    for v, lab, scale in VARS:
+        if not any(v in c['vars'] for c in cols_a):
+            continue
+        a = [est((c['vars'][v][0] * scale, c['vars'][v][1] * scale, c['vars'][v][2])) if v in c['vars'] else ('', '')
+             for c in cols_a]
+        L.append(f'{lab} & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
+        L.append(' & ' + ' & '.join(x[1] for x in a) + ' ' + BS + '[2pt]')
+    L.append('Observations & ' + ' & '.join(nobs(c['n']) for c in cols_a) + ' ' + BS)
+    L.append(r'Pseudo $R^2$ & ' + ' & '.join(f'{c["r2"]:.3f}' for c in cols_a) + ' ' + BS)
     L += [r'\midrule', f'\\multicolumn{{{2 * k + 1}}}{{l}}{{\\textit{{Panel B: Robustness, head-to-head rule only '
           f'(all specifications include year trend)}}}} {BS}[2pt]',
           ' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{m if m[0] == "M" else "MBM-" + m}}}' for m in models) + ' ' + BS,
@@ -87,29 +103,25 @@ COMMON = (f'\\textit{{Head-to-head rule}} equals 1 for groups ranked by {H2H} re
 PANEL_B = ('Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups '
            'whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, '
            'and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003. ')
-CHK = r'\checkmark'
+ELO = 'Elo effects are per 100 rating points. '
 regtable('reg_grp.tex', 'tab:reg_grp', 'Effect of the head-to-head rule on qualification change and count', ('M1', 'M2', 'M3'),
          [('M1: Logit (AME)', 'M2: Logit (AME)', 'M3: Poisson (coef)'),
           (r'\textit{qual\_changed}', r'\textit{qual\_changed}', r'\textit{qual\_count}')],
-         [('Match-level Elo', [CHK, CHK, '--', '--', '--', '--']), ('Group-level Elo', ['--', '--', CHK, CHK, CHK, CHK])],
-         COMMON + 'M1 and M2 are logit models of \\textit{qual\\_changed} estimated on the goals of the final matchday; '
+         COMMON + ELO + 'M1 and M2 are logit models of \\textit{qual\\_changed} estimated on the goals of the final matchday; '
          'coefficients are average marginal effects (AME). M3 is a Poisson model of the number of changes in the set of '
          'qualifying teams in a group (\\textit{qual\\_count}), one observation per group; coefficients are log-rate '
-         'coefficients. M1 controls for the Elo ratings of the stronger (\\textit{elo\\_fav}) and weaker (\\textit{elo\\_und}) '
+         'coefficients, with the constant (average marginal effects have none). M1 controls for the Elo ratings of the stronger (\\textit{elo\\_fav}) and weaker (\\textit{elo\\_und}) '
          'team in the match of the goal; M2 and M3 for the four group-level Elo ranks (\\textit{elo1st}--\\textit{elo4th}). '
          'Standard errors are clustered at the group (year~$\\times$~stage) level for M1--M2 and heteroskedasticity-robust '
          'for M3. ' + PANEL_B)
 regtable('reg_susp.tex', 'tab:reg_susp', 'Effect of the head-to-head rule on suspense, goal-level logit (AME)', ('M4', 'M5'),
          [('M4: Match-level Elo', 'M5: Group-level Elo')],
-         [(r'Match-level Elo (\textit{elo\_fav}, \textit{elo\_und})', [CHK, CHK, '--', '--']),
-          (r'Group-level Elo (\textit{elo1st}--\textit{elo4th})', ['--', '--', CHK, CHK])],
-         COMMON + 'Logit models of the binary \\textit{suspense} indicator estimated on the goals of the final matchday; '
+         COMMON + ELO + 'Logit models of the binary \\textit{suspense} indicator estimated on the goals of the final matchday; '
          'coefficients are average marginal effects (AME). Standard errors are clustered at the group '
          '(year~$\\times$~stage) level. ' + PANEL_B)
 regtable('reg_mbm.tex', 'tab:reg_mbm', 'Minute-level logit models: effect of the head-to-head rule on suspense and qualification change',
          ('A', 'B'), [(r'MBM-A: \textit{suspense}', r'MBM-B: \textit{qual\_changed}')],
-         [('Group-level Elo controls', [CHK] * 4)],
-         COMMON + 'Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). '
+         COMMON + ELO + 'Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). '
          'MBM-A uses the binary \\textit{suspense} indicator; MBM-B uses \\textit{qual\\_changed}, which equals 1 when the '
          'last goal scored up to that minute changed the set of qualifying teams. Standard errors are clustered at the group '
          '(year~$\\times$~stage) level. ' + PANEL_B)

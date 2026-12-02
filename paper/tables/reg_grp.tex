@@ -13,11 +13,25 @@
 \midrule
 \multicolumn{7}{l}{\textit{Panel A: Main specifications}} \\[2pt]
 Head-to-head rule & $\phantom{-}0.084^{*}$ & $\phantom{-}0.050$ & $\phantom{-}0.084^{*}$ & $\phantom{-}0.035$ & $\phantom{-}0.396^{*}$ & $\phantom{-}0.260$ \\
-                  & $(0.046)$ & $(0.046)$ & $(0.049)$ & $(0.048)$ & $(0.230)$ & $(0.230)$ \\[3pt]
-Match-level Elo & \checkmark & \checkmark & -- & -- & -- & -- \\
-Group-level Elo & -- & -- & \checkmark & \checkmark & \checkmark & \checkmark \\
-Year trend & -- & \checkmark & -- & \checkmark & -- & \checkmark \\[3pt]
+ & $(0.046)$ & $(0.046)$ & $(0.049)$ & $(0.048)$ & $(0.230)$ & $(0.230)$ \\[2pt]
+Elo, stronger team in the match (\textit{elo\_fav}) & $-0.056^{**}$ & $-0.060^{**}$ &  &  &  &  \\
+ & $(0.025)$ & $(0.025)$ &  &  &  &  \\[2pt]
+Elo, weaker team in the match (\textit{elo\_und}) & $\phantom{-}0.047^{**}$ & $\phantom{-}0.063^{***}$ &  &  &  &  \\
+ & $(0.021)$ & $(0.022)$ &  &  &  &  \\[2pt]
+Elo, strongest team in the group (\textit{elo1st}) &  &  & $-0.021$ & $-0.046$ & $-0.007$ & $-0.065$ \\
+ &  &  & $(0.038)$ & $(0.037)$ & $(0.195)$ & $(0.185)$ \\[2pt]
+Elo, second (\textit{elo2nd}) &  &  & $\phantom{-}0.035$ & $\phantom{-}0.036$ & $\phantom{-}0.088$ & $\phantom{-}0.088$ \\
+ &  &  & $(0.043)$ & $(0.040)$ & $(0.215)$ & $(0.206)$ \\[2pt]
+Elo, third (\textit{elo3rd}) &  &  & $-0.058$ & $-0.035$ & $-0.189$ & $-0.126$ \\
+ &  &  & $(0.048)$ & $(0.046)$ & $(0.185)$ & $(0.182)$ \\[2pt]
+Elo, weakest team in the group (\textit{elo4th}) &  &  & $\phantom{-}0.066^{**}$ & $\phantom{-}0.086^{***}$ & $\phantom{-}0.301^{**}$ & $\phantom{-}0.356^{***}$ \\
+ &  &  & $(0.025)$ & $(0.026)$ & $(0.123)$ & $(0.121)$ \\[2pt]
+Year trend (years since 2000) &  & $\phantom{-}0.005^{**}$ &  & $\phantom{-}0.006^{***}$ &  & $\phantom{-}0.019^{*}$ \\
+ &  & $(0.002)$ &  & $(0.002)$ &  & $(0.011)$ \\[2pt]
+Constant &  &  &  &  & $-3.270$ & $-4.341$ \\
+ &  &  &  &  & $(4.467)$ & $(4.521)$ \\[2pt]
 Observations & 586 & 586 & 586 & 586 & 112 & 112 \\
+Pseudo $R^2$ & 0.029 & 0.040 & 0.028 & 0.044 & 0.039 & 0.049 \\
 \midrule
 \multicolumn{7}{l}{\textit{Panel B: Robustness, head-to-head rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{M1} & \multicolumn{2}{c}{M2} & \multicolumn{2}{c}{M3} \\
@@ -38,7 +52,7 @@ World Cup 2006 as head-to-head & \multicolumn{2}{c}{$\phantom{-}0.025$} & \multi
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). M1 and M2 are logit models of \textit{qual\_changed} estimated on the goals of the final matchday; coefficients are average marginal effects (AME). M3 is a Poisson model of the number of changes in the set of qualifying teams in a group (\textit{qual\_count}), one observation per group; coefficients are log-rate coefficients. M1 controls for the Elo ratings of the stronger (\textit{elo\_fav}) and weaker (\textit{elo\_und}) team in the match of the goal; M2 and M3 for the four group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level for M1--M2 and heteroskedasticity-robust for M3. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). Elo effects are per 100 rating points. M1 and M2 are logit models of \textit{qual\_changed} estimated on the goals of the final matchday; coefficients are average marginal effects (AME). M3 is a Poisson model of the number of changes in the set of qualifying teams in a group (\textit{qual\_count}), one observation per group; coefficients are log-rate coefficients, with the constant (average marginal effects have none). M1 controls for the Elo ratings of the stronger (\textit{elo\_fav}) and weaker (\textit{elo\_und}) team in the match of the goal; M2 and M3 for the four group-level Elo ranks (\textit{elo1st}--\textit{elo4th}). Standard errors are clustered at the group (year~$\times$~stage) level for M1--M2 and heteroskedasticity-robust for M3. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

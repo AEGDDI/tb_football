@@ -12,10 +12,19 @@
 \midrule
 \multicolumn{5}{l}{\textit{Panel A: Main specifications}} \\[2pt]
 Head-to-head rule & $\phantom{-}0.169^{**}$ & $\phantom{-}0.113$ & $\phantom{-}0.103^{**}$ & $\phantom{-}0.085^{**}$ \\
-                  & $(0.068)$ & $(0.077)$ & $(0.042)$ & $(0.043)$ \\[3pt]
-Group-level Elo controls & \checkmark & \checkmark & \checkmark & \checkmark \\
-Year trend & -- & \checkmark & -- & \checkmark \\[3pt]
+ & $(0.068)$ & $(0.077)$ & $(0.042)$ & $(0.043)$ \\[2pt]
+Elo, strongest team in the group (\textit{elo1st}) & $-0.012$ & $-0.034$ & $-0.014$ & $-0.020$ \\
+ & $(0.048)$ & $(0.049)$ & $(0.037)$ & $(0.037)$ \\[2pt]
+Elo, second (\textit{elo2nd}) & $-0.067$ & $-0.068$ & $\phantom{-}0.005$ & $\phantom{-}0.006$ \\
+ & $(0.068)$ & $(0.068)$ & $(0.039)$ & $(0.038)$ \\[2pt]
+Elo, third (\textit{elo3rd}) & $-0.049$ & $-0.030$ & $-0.061$ & $-0.054$ \\
+ & $(0.064)$ & $(0.063)$ & $(0.040)$ & $(0.040)$ \\[2pt]
+Elo, weakest team in the group (\textit{elo4th}) & $\phantom{-}0.089^{**}$ & $\phantom{-}0.105^{**}$ & $\phantom{-}0.049^{*}$ & $\phantom{-}0.054^{**}$ \\
+ & $(0.041)$ & $(0.042)$ & $(0.026)$ & $(0.026)$ \\[2pt]
+Year trend (years since 2000) &  & $\phantom{-}0.007^{*}$ &  & $\phantom{-}0.002$ \\
+ &  & $(0.004)$ &  & $(0.002)$ \\[2pt]
 Observations & 10{,}310 & 10{,}310 & 10{,}310 & 10{,}310 \\
+Pseudo $R^2$ & 0.044 & 0.057 & 0.029 & 0.031 \\
 \midrule
 \multicolumn{5}{l}{\textit{Panel B: Robustness, head-to-head rule only (all specifications include year trend)}} \\[2pt]
  & \multicolumn{2}{c}{MBM-A} & \multicolumn{2}{c}{MBM-B} \\
@@ -36,7 +45,7 @@ World Cup 2006 as head-to-head & \multicolumn{2}{c}{$\phantom{-}0.035$} & \multi
 \end{tabular}
 \begin{tablenotes}
 \small
-\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). MBM-A uses the binary \textit{suspense} indicator; MBM-B uses \textit{qual\_changed}, which equals 1 when the last goal scored up to that minute changed the set of qualifying teams. Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item \textit{Notes:} \textit{Head-to-head rule} equals 1 for groups ranked by head-to-head results (European Championships 1996--2024 and World Cup 2026) and 0 for groups ranked by overall goal difference (World Cups 1994--2022). Elo effects are per 100 rating points. Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). MBM-A uses the binary \textit{suspense} indicator; MBM-B uses \textit{qual\_changed}, which equals 1 when the last goal scored up to that minute changed the set of qualifying teams. Standard errors are clustered at the group (year~$\times$~stage) level. Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003.  $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
