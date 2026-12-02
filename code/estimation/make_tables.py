@@ -217,6 +217,54 @@ for c, cname in (('eu', 'European Championship'), ('wc', 'World Cup')):
         wr(f'corr_{c}{suf}.tex', L)
 
 
+# ---------------------------------------------------------------- minutes with suspense per final matchday
+def minutes_table():
+    """Minutes 1-90 of a group's final matchday with suspense = 1: head-to-head minus overall goal difference."""
+    import statsmodels.formula.api as smf
+    from scipy import stats
+    m = D['mbm'][(D['mbm'].match_minute >= 1) & (D['mbm'].match_minute <= 90)]
+    g = m.groupby(['year', 'stage', 'wc']).agg(
+        susp=('suspense', 'sum'), susp06=('suspense06', 'sum'), n=('suspense', 'size'), h2h=('h2h_rule', 'first'),
+        h2h06=('h2h_rule06', 'first'), e1=('elo1st', 'first'), e2=('elo2nd', 'first'), e3=('elo3rd', 'first'),
+        e4=('elo4th', 'first'), year_=('year', 'first')).reset_index(drop=True)
+    assert (g.n == 90).all()
+    g['yc'] = g.year_ - 2000
+    a, b = g[g.h2h == 0].susp, g[g.h2h == 1].susp
+    rows = [('Raw difference', b.mean() - a.mean(), None, stats.ttest_ind(b, a, equal_var=False).pvalue, len(g))]
+    for lab, f, h in (('Elo controls', 'susp ~ h2h + e1 + e2 + e3 + e4', 'h2h'),
+                      ('Elo controls and year trend', 'susp ~ h2h + e1 + e2 + e3 + e4 + yc', 'h2h'),
+                      ('Elo controls and year trend, 2006 as head-to-head', 'susp06 ~ h2h06 + e1 + e2 + e3 + e4 + yc', 'h2h06')):
+        r = smf.ols(f, g).fit(cov_type='HC1')
+        rows.append((lab, r.params[h], r.bse[h], r.pvalues[h], len(g)))
+    same = []
+    for c, lab in (('wc', 'World Cup 1994--2026'), ('eu', 'European Championship 1996--2024')):
+        s = {r: D[c, r, 'mbm'].query('1 <= match_minute <= 90').groupby(['year', 'stage']).suspense.sum() for r in E.RULES}
+        d = s['uefa'] - s['fifa']
+        se = d.std(ddof=1) / len(d) ** .5
+        same.append((lab, d.mean(), se, stats.ttest_1samp(d, 0).pvalue, len(d)))
+    L = [r'\begin{table}[H]', r'\centering', r'\small',
+         r'\caption{Minutes with suspense on the final matchday: head-to-head minus overall goal difference}',
+         r'\label{tab:susp_minutes}', r'\begin{threeparttable}', r'\begin{tabular}{lcccc}', r'\toprule',
+         r' & Minutes & SE & $p$ & Groups ' + BS, r'\midrule',
+         f'\\multicolumn{{5}}{{l}}{{\\textit{{Groups under the rule applied: {GD} {a.mean():.1f}, {H2H} {b.mean():.1f} minutes}}}} ' + BS]
+    for part in (rows, same):
+        if part is same:
+            L += [r'\midrule', r'\multicolumn{5}{l}{\textit{Same groups, both rules (paired)}} ' + BS]
+        for lab, v, se, p, n in part:
+            L.append(f'{lab} & ${v:+.1f}$ & ' + (f'({se:.1f})' if se is not None else '--') + f' & {f3(p)} & {n} ' + BS)
+    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
+          r'\item \textit{Note:} Number of minutes, from minute 1 to minute 90 of the final matchday, in which '
+          r'\textit{suspense} equals 1, per group (both matches of a group are played at the same time). Upper panel: '
+          f'groups ranked under the rule they applied ({SAMPLE_GD}: {GD}; {SAMPLE_H2H}: {H2H}); raw difference with a '
+          r'Welch test, and OLS of the number of minutes on the head-to-head dummy with the four group-level Elo ratings '
+          r'and heteroskedasticity-robust standard errors. Lower panel: every group ranked under both rules with the same '
+          r'goals, paired t-test.', r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+    wr('susp_minutes.tex', L)
+    print('minutes', 'GD', round(a.mean(), 1), 'H2H', round(b.mean(), 1), [(x[0], round(x[1], 1), x[2] and round(x[2], 1), round(x[3], 3)) for x in rows + same])
+
+
+minutes_table()
+
 # ---------------------------------------------------------------- figures
 def fin(f, ax, t, name, leg=None, ylab='Average suspense'):
     ax.set_title(t)

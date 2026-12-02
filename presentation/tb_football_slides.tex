@@ -507,6 +507,32 @@ $N$ & 586 & 586 & 586 & 586 & 112 & 112 & 10,310 & 10,310\\
 \end{itemize}
 \end{frame}
 
+\begin{frame}{15 more minutes of suspense under head-to-head}
+\centering\small
+Minutes with \textit{suspense} $=1$ per final matchday (minutes 1 to 90): \textbf{GD 51.2}, \textbf{H2H 64.7}
+\vspace{0.6em}
+
+\begin{tabular}{l c c c}
+\toprule
+H2H $-$ GD & Minutes & SE & $p$\\
+\midrule
+Raw difference & $+13.5$ & -- & 0.039\\
+Elo controls & $\mathbf{+15.0}$ & (6.5) & 0.021\\
+Elo controls and year trend & $+9.9$ & (7.2) & 0.166\\
+\quad and 2006 as H2H & $+2.9$ & (7.0) & 0.678\\
+\midrule
+Same groups, both rules: World Cup & $+0.1$ & (1.2) & 0.946\\
+Same groups, both rules: Euro & $+3.1$ & (1.6) & 0.064\\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+\begin{itemize}\small
+\item A final matchday under H2H has on average \textbf{15 more minutes with suspense} than one under GD
+\item The gap shrinks with a year trend and with 2006 as H2H, and is almost zero for the same groups
+\end{itemize}
+\src{112 groups. OLS of the number of minutes on the H2H dummy and the four Elo ratings, robust standard errors.}
+\end{frame}
+
 \begin{frame}{Subsamples and robustness}
 \centering\footnotesize
 \begin{tabular}{l cc cc cc}
@@ -573,7 +599,7 @@ Euro (38 groups) & $+0.019$ & 0.164\\
 
 \begin{frame}{Conclusion}
 \begin{itemize}\setlength{\itemsep}{0.7em}
-\item Groups ranked by \textbf{head-to-head} have more suspense: 13 to 17 percentage points in the regressions
+\item Groups ranked by \textbf{head-to-head} have more suspense: 13 to 17 percentage points in the regressions, \textbf{15 more minutes} per final matchday
 \item They also have more \textbf{actual changes} in the qualifying teams
 \item The estimates are fragile: smaller and mostly insignificant with a year trend
 \item H2H was applied almost only at the Euros, and the same groups under both rules give almost the same suspense
