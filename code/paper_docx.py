@@ -87,7 +87,70 @@ def main():
                         f'--bibliography={PAPER / "reference.bib"}', f'--csl={PAPER / "apa.csl"}',
                         f'--reference-doc={REFDOC}', '-o', str(OUT)], cwd=tmp, check=True)
     widen(OUT)
+    title_page(OUT)
     print('written', OUT)
+
+
+def title_page(path):
+    """Title page as in the EJOR version of the other papers (bvb_strategic_261202_ejor.docx): title 14 pt, authors,
+    affiliation, logo and version centered; then the abstract (10 pt), keywords and address for correspondence (10 pt).
+    \\paragraph headings use the bold Heading 3 style instead of pandoc's Heading 4."""
+    import docx
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Pt
+    d = docx.Document(path)
+    pars = d.paragraphs
+    first = next(i for i, p in enumerate(pars) if p.style.name == 'Heading 1')
+    front = pars[:first]
+    by = lambda f: next(p for p in front if f(p))
+    title = by(lambda p: p.style.name == 'Title')
+    author = by(lambda p: p.style.name == 'Author')
+    abs_title = by(lambda p: p.style.name == 'Abstract Title')
+    abstract = by(lambda p: p.style.name == 'Abstract')
+    version = by(lambda p: p.text.startswith('This version'))
+    address = by(lambda p: p.text.startswith('Address for correspondence'))
+
+    def center(p, style='Body Text', after=None):
+        p.style = d.styles[style]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if after is not None:
+            p.paragraph_format.space_after = Pt(after)
+
+    center(title, after=12)
+    for r in title.runs:
+        r.font.size = Pt(14)
+    center(author)
+    for p in front[:front.index(version)]:
+        if p not in (abs_title, abstract):
+            p.paragraph_format.line_spacing = 1.0     # title, authors and affiliation single-spaced
+    pars[first].paragraph_format.page_break_before = True   # 1. Introduction on a new page
+    for p in front[front.index(author) + 1:]:
+        if p in (abs_title, abstract):
+            continue
+        if p is version:
+            center(p, 'Normal', 6)
+            break
+        center(p)                                     # affiliation and logo
+    abstract.style = d.styles['Body Text']
+    for r in abstract.runs:
+        r.font.size = Pt(10)
+    version._p.addnext(abs_title._p)                  # abstract after the version line
+    abs_title._p.addnext(abstract._p)
+    for p in front:
+        p.paragraph_format.first_line_indent = Pt(0)
+    for p in front[front.index(address) + 1:]:
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_after = Pt(0)
+        for r in p.runs:
+            r.font.size = Pt(10)
+    logo = d.inline_shapes[0]                         # 10 cm wide, as in the other papers
+    ratio = logo.height / logo.width
+    logo.width = docx.shared.Cm(10.03)
+    logo.height = int(logo.width * ratio)
+    for p in d.paragraphs:
+        if p.style.name == 'Heading 4':
+            p.style = d.styles['Heading 3']
+    d.save(path)
 
 
 def widen(path, first=0.34):
@@ -110,7 +173,20 @@ def widen(path, first=0.34):
         grid = tbl.tblGrid
         cols = grid.findall(qn('w:gridCol'))
         n = len(cols)
-        w = [int(full * first)] + [int(full * (1 - first) / (n - 1))] * (n - 1) if n > 1 else [full]
+        lead = first if n <= 7 else 0.2               # wide tables: more room for the number columns, 9 pt
+        if n > 7:
+            for r in tbl.iter(qn('w:r')):
+                rpr = r.find(qn('w:rPr'))
+                if rpr is None:
+                    rpr = OxmlElement('w:rPr')
+                    r.insert(0, rpr)
+                for tag in ('w:sz', 'w:szCs'):
+                    e = rpr.find(qn(tag))
+                    if e is None:
+                        e = OxmlElement(tag)
+                        rpr.append(e)
+                    e.set(qn('w:val'), '18')
+        w = [int(full * lead)] + [int(full * (1 - lead) / (n - 1))] * (n - 1) if n > 1 else [full]
         for c, x in zip(cols, w):
             c.set(qn('w:w'), str(x))
         for tr in tbl.findall(qn('w:tr')):
