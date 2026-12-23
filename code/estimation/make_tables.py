@@ -54,13 +54,13 @@ ROB = (('Two qualifying teams', 'two'), ('Three qualifying teams', 'three'), ('E
 F = stata_log.full()
 # Panel A rows: variable, label, scale (Elo effects per 100 rating points)
 VARS = (('h2h_rule', 'Head-to-head rule', 1),
-        ('elo_favorite', r'Elo, stronger team in the match (\textit{elo\_fav})', 100),
-        ('elo_underdog', r'Elo, weaker team in the match (\textit{elo\_und})', 100),
-        ('elo1st', r'Elo, strongest team in the group (\textit{elo1st})', 100),
-        ('elo2nd', r'Elo, second (\textit{elo2nd})', 100),
-        ('elo3rd', r'Elo, third (\textit{elo3rd})', 100),
-        ('elo4th', r'Elo, weakest team in the group (\textit{elo4th})', 100),
-        ('year_c', 'Year trend (years since 2000)', 1),
+        ('elo_favorite', r'Elo, favourite (\textit{elo\_fav})', 100),
+        ('elo_underdog', r'Elo, underdog (\textit{elo\_und})', 100),
+        ('elo1st', r'Elo, 1st in group (\textit{elo1st})', 100),
+        ('elo2nd', r'Elo, 2nd (\textit{elo2nd})', 100),
+        ('elo3rd', r'Elo, 3rd (\textit{elo3rd})', 100),
+        ('elo4th', r'Elo, 4th in group (\textit{elo4th})', 100),
+        ('year_c', 'Year trend', 1),
         ('_cons', 'Constant', 1))
 
 
@@ -103,11 +103,12 @@ COMMON = (f'\\textit{{Head-to-head rule}} equals 1 for groups ranked by {H2H} re
 PANEL_B = ('Panel~B: groups in which two teams qualify or in which the third-placed team qualifies at that moment, groups '
            'whose Elo ratings lie within the range of both rules, the samples without the 2026 and without the 2006 World Cup, '
            'and the 2006 World Cup ranked by head-to-head, as in the regulations ratified in 2003. ')
-ELO = 'Elo effects are per 100 rating points. '
+ELO_NOTE = ('Elo effects are per 100 rating points; \\textit{elo1st} to \\textit{elo4th} are the ratings of the four teams of '
+       'the group from the strongest to the weakest; the year trend is in years since 2000. ')
 regtable('reg_grp.tex', 'tab:reg_grp', 'Effect of the head-to-head rule on qualification change and count', ('M1', 'M2', 'M3'),
          [('M1: Logit (AME)', 'M2: Logit (AME)', 'M3: Poisson (coef)'),
           (r'\textit{qual\_changed}', r'\textit{qual\_changed}', r'\textit{qual\_count}')],
-         COMMON + ELO + 'M1 and M2 are logit models of \\textit{qual\\_changed} estimated on the goals of the final matchday; '
+         COMMON + ELO_NOTE + 'M1 and M2 are logit models of \\textit{qual\\_changed} estimated on the goals of the final matchday; '
          'coefficients are average marginal effects (AME). M3 is a Poisson model of the number of changes in the set of '
          'qualifying teams in a group (\\textit{qual\\_count}), one observation per group; coefficients are log-rate '
          'coefficients, with the constant (average marginal effects have none). M1 controls for the Elo ratings of the stronger (\\textit{elo\\_fav}) and weaker (\\textit{elo\\_und}) '
@@ -116,12 +117,12 @@ regtable('reg_grp.tex', 'tab:reg_grp', 'Effect of the head-to-head rule on quali
          'for M3. ' + PANEL_B)
 regtable('reg_susp.tex', 'tab:reg_susp', 'Effect of the head-to-head rule on suspense, goal-level logit (AME)', ('M4', 'M5'),
          [('M4: Match-level Elo', 'M5: Group-level Elo')],
-         COMMON + ELO + 'Logit models of the binary \\textit{suspense} indicator estimated on the goals of the final matchday; '
+         COMMON + ELO_NOTE + 'Logit models of the binary \\textit{suspense} indicator estimated on the goals of the final matchday; '
          'coefficients are average marginal effects (AME). Standard errors are clustered at the group '
          '(year~$\\times$~stage) level. ' + PANEL_B)
 regtable('reg_mbm.tex', 'tab:reg_mbm', 'Minute-level logit models: effect of the head-to-head rule on suspense and qualification change',
          ('A', 'B'), [(r'MBM-A: \textit{suspense}', r'MBM-B: \textit{qual\_changed}')],
-         COMMON + ELO + 'Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). '
+         COMMON + ELO_NOTE + 'Logit models estimated on the minute-by-minute dataset; coefficients are average marginal effects (AME). '
          'MBM-A uses the binary \\textit{suspense} indicator; MBM-B uses \\textit{qual\\_changed}, which equals 1 when the '
          'last goal scored up to that minute changed the set of qualifying teams. Standard errors are clustered at the group '
          '(year~$\\times$~stage) level. ' + PANEL_B)
@@ -249,9 +250,9 @@ def minutes_table():
          r'\label{tab:susp_minutes}', r'\begin{threeparttable}', r'\small', r'\begin{tabular}{l cc}', r'\toprule',
          r' & (1) & (2) ' + BS, r'\midrule', r'\multicolumn{3}{l}{\textit{Panel A: Main specifications}} ' + BS + '[2pt]']
     cols = [M['main', False], M['main', True]]
-    for v, lab in (('h2h', 'Head-to-head rule'), ('e1', r'Elo, strongest team in the group (\textit{elo1st})'),
-                   ('e2', r'Elo, second (\textit{elo2nd})'), ('e3', r'Elo, third (\textit{elo3rd})'),
-                   ('e4', r'Elo, weakest team in the group (\textit{elo4th})'), ('yc', 'Year trend (years since 2000)'),
+    for v, lab in (('h2h', 'Head-to-head rule'), ('e1', r'Elo, 1st in group (\textit{elo1st})'),
+                   ('e2', r'Elo, 2nd (\textit{elo2nd})'), ('e3', r'Elo, 3rd (\textit{elo3rd})'),
+                   ('e4', r'Elo, 4th in group (\textit{elo4th})'), ('yc', 'Year trend'),
                    ('Intercept', 'Constant')):
         a = [est2((c['params'][v], c['bse'][v], c['p'][v])) if v in c['params'] else ('', '') for c in cols]
         L.append(f'{lab} & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
@@ -271,7 +272,7 @@ def minutes_table():
           r'final matchday, in which \textit{suspense} equals 1 under the rule the group applied (both matches of a group '
           f'are played at the same time); one observation per group. ' + COMMON + 'On average, groups have '
           f'{gd.mean():.1f} such minutes under {GD} and {hh.mean():.1f} under {H2H} (raw difference '
-          f'{raw[0]:+.1f}, Welch test $p = {f3(raw[1])}$). Elo effects are per 100 rating points. '
+          f'{raw[0]:+.1f}, Welch test $p = {f3(raw[1])}$). ' + ELO_NOTE +
           'Heteroskedasticity-robust standard errors. Panel~B: groups whose final matchday is still to be played enter '
           'the ranking of third-placed teams with their first two matches only, or with their final results, instead of '
           '0--0; the samples without the 2026 and without the 2006 World Cup; the 2006 World Cup ranked by head-to-head, '

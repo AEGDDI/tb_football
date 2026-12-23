@@ -59,8 +59,12 @@ def plain_cells(tex):
 
     def math(m):
         s = m[1].replace(r'\phantom{-}', '').replace(r'\ ', ' ').replace(r'\le', '≤').replace(r'\times', '×')
-        s = re.sub(r'\^\{(\*+)\}', r'\1', s)
-        return s.replace('{', '').replace('}', '').replace('-', '−')
+        sup = re.findall(r'\^\{([^}]*)\}|\^(\w)', s)                 # stars and R^2 become superscripts
+        s = re.sub(r'\^\{[^}]*\}|\^\w', '\x00', s)
+        s = s.replace('{', '').replace('}', '').replace('-', '−')
+        for a, b in sup:
+            s = s.replace('\x00', r'\textsuperscript{' + (a or b) + '}', 1)
+        return s
     body, sep, notes = tex.partition(r'\begin{tablenotes}')
     return re.sub(r'\$([^$]*)\$', math, body) + sep + notes
 
@@ -87,6 +91,7 @@ def main():
                         f'--bibliography={PAPER / "reference.bib"}', f'--csl={PAPER / "apa.csl"}',
                         f'--reference-doc={REFDOC}', '-o', str(OUT)], cwd=tmp, check=True)
     widen(OUT)
+    tables(OUT)
     title_page(OUT)
     print('written', OUT)
 
@@ -173,7 +178,7 @@ def widen(path, first=0.34):
         grid = tbl.tblGrid
         cols = grid.findall(qn('w:gridCol'))
         n = len(cols)
-        lead = first if n <= 7 else 0.2               # wide tables: more room for the number columns, 9 pt
+        lead = 0.5 if n <= 3 else 0.3 if n <= 7 else 0.2   # first column: labels; the rest for the numbers
         if n > 7:
             for r in tbl.iter(qn('w:r')):
                 rpr = r.find(qn('w:rPr'))
@@ -202,6 +207,122 @@ def widen(path, first=0.34):
                 tw.set(qn('w:w'), str(sum(w[i:i + k])))
                 tw.set(qn('w:type'), 'dxa')
                 i += k
+    d.save(path)
+
+
+
+def tables(path):
+    """Tables as in the JEBO manuscript of the other paper (bvb_strategic_261214_jebo.docx): single-spaced cells, a
+    rule above the table, under the header rows, above and below the panel rows and under the last row; every table on
+    one page with its caption; the notes in 9 pt, single-spaced."""
+    import docx
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Pt
+    from docx.text.paragraph import Paragraph
+    d = docx.Document(path)
+
+    def border(tc, sides):
+        pr = tc.get_or_add_tcPr()
+        b = pr.find(qn('w:tcBorders'))
+        if b is None:
+            b = OxmlElement('w:tcBorders')
+            pr.append(b)
+        for side in sides:
+            e = b.find(qn('w:' + side))
+            if e is None:
+                e = OxmlElement('w:' + side)
+                b.append(e)
+            for k, v in (('val', 'single'), ('sz', '6'), ('space', '0'), ('color', '000000')):
+                e.set(qn('w:' + k), v)
+
+    def text(tr):
+        return [''.join(t.text or '' for t in tc.iter(qn('w:t'))).strip() for tc in tr.findall(qn('w:tc'))]
+
+    for t in d.tables:
+        rows = t._tbl.findall(qn('w:tr'))
+        cells = [text(tr) for tr in rows]
+        head = 1
+        while head < len(rows) and cells[head][0] == '':
+            head += 1                                     # header rows: the first ones without a row label
+        for k, tr in enumerate(rows):
+            pr = tr.get_or_add_trPr()
+            if pr.find(qn('w:cantSplit')) is None:
+                pr.append(OxmlElement('w:cantSplit'))
+            sides = []
+            if k == 0:
+                sides.append('top')
+            if k == head - 1 or k == len(rows) - 1:
+                sides.append('bottom')
+            section = len(cells[k]) == 1 or len(set(cells[k])) == 1 and cells[k][0]
+            if section and k >= head:                     # a panel or section row spanning the table
+                sides += ['top'] + (['bottom'] if cells[k][0].startswith('Panel') else [])
+            for tc in tr.findall(qn('w:tc')):
+                border(tc, sides)
+                for p in tc.iter(qn('w:p')):
+                    par = Paragraph(p, t._parent)
+                    f = par.paragraph_format
+                    f.line_spacing, f.space_before, f.space_after = 1.0, Pt(0), Pt(0)
+                    f.first_line_indent = Pt(0)           # the Compact style inherits the body-text indent
+                    f.keep_with_next = k < len(rows) - 1  # the table stays on one page
+                    for tx in p.iter(qn('w:t')):          # minus signs, not hyphens, in negative numbers
+                        if tx.text and re.fullmatch(r'-\d[\d.,]*', tx.text.strip()):
+                            tx.text = tx.text.replace('-', '−', 1)
+        prev = t._tbl.getprevious()
+        if prev is not None and prev.tag == qn('w:p'):
+            cap = Paragraph(prev, t._parent).paragraph_format
+            cap.keep_with_next = True                     # caption with its table
+            above = prev.getprevious()
+            while above is not None and above.tag not in (qn('w:p'), qn('w:tbl')):
+                above = above.getprevious()               # skip bookmarks
+            if above is not None and above.tag == qn('w:tbl'):
+                cap.space_before = Pt(18)                 # a caption right below another table
+        ncol = len(t._tbl.tblGrid.findall(qn('w:gridCol')))
+        if ncol >= 5:                                     # wide tables: 9 pt and narrow cell margins, so numbers fit
+            pr = t._tbl.tblPr
+            mar = pr.find(qn('w:tblCellMar'))
+            if mar is None:
+                mar = OxmlElement('w:tblCellMar')
+                pr.append(mar)
+            for side in ('left', 'right'):
+                e = mar.find(qn('w:' + side))
+                if e is None:
+                    e = OxmlElement('w:' + side)
+                    mar.append(e)
+                e.set(qn('w:w'), '57')
+                e.set(qn('w:type'), 'dxa')
+            for r in t._tbl.iter(qn('w:r')):
+                rpr = r.find(qn('w:rPr'))
+                if rpr is None:
+                    rpr = OxmlElement('w:rPr')
+                    r.insert(0, rpr)
+                for tag in ('w:sz', 'w:szCs'):
+                    e = rpr.find(qn(tag))
+                    if e is None:
+                        e = OxmlElement(tag)
+                        rpr.append(e)
+                    e.set(qn('w:val'), '18')
+        nxt = t._tbl.getnext()
+        while nxt is not None and (nxt.tag not in (qn('w:p'), qn('w:tbl'))
+                                   or nxt.tag == qn('w:p') and not Paragraph(nxt, t._parent).text.strip()):
+            nxt = nxt.getnext()                           # skip bookmarks and empty paragraphs before the notes
+        if nxt is not None and nxt.tag == qn('w:p'):
+            note = Paragraph(nxt, t._parent)
+            if note.text.strip().startswith('Note'):
+                f = note.paragraph_format
+                f.line_spacing, f.first_line_indent, f.space_before, f.space_after = 1.0, Pt(0), Pt(3), Pt(9)
+                note.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                for r in note.runs:
+                    r.font.size = Pt(9)
+        # Word reads the table properties only in the order of its schema: put them in that order
+        order = ['tblStyle', 'tblpPr', 'tblOverlap', 'bidiVisual', 'tblStyleRowBandSize', 'tblStyleColBandSize', 'tblW',
+                 'jc', 'tblCellSpacing', 'tblInd', 'tblBorders', 'shd', 'tblLayout', 'tblCellMar', 'tblLook',
+                 'tblCaption', 'tblDescription']
+        pr = t._tbl.tblPr
+        kids = sorted(pr, key=lambda e: order.index(e.tag.split('}')[1]) if e.tag.split('}')[1] in order else 99)
+        for e in kids:
+            pr.append(e)
     d.save(path)
 
 
