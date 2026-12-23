@@ -506,6 +506,42 @@ Elo common support & $+13.5$ & 0.040 & $+8.6$ & 0.243\\
 \src{112 groups. OLS with the four Elo ratings, robust standard errors. Same results as Andrew's independent reconstruction.}
 \end{frame}
 
+\begin{frame}{What else explains the minutes with suspense}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{l cc}
+\toprule
+Minutes with suspense & (1) & (2)\\
+\midrule
+H2H\_rule & $14.94^{**}$ & $9.93$\\
+ & (6.47) & (7.19)\\
+Elo, 1st in group & $-0.95$ & $-2.94$\\
+ & (4.58) & (4.67)\\
+Elo, 2nd in group & $-6.10$ & $-6.02$\\
+ & (6.44) & (6.39)\\
+Elo, 3rd in group & $-5.10$ & $-3.38$\\
+ & (6.30) & (6.24)\\
+Elo, 4th in group & $8.53^{**}$ & $10.10^{**}$\\
+ & (4.04) & (4.13)\\
+Year trend & & $0.63^{*}$\\
+ & & (0.37)\\
+$R^2$ & 0.087 & 0.111\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}\small\setlength{\itemsep}{0.8em}
+\item A stronger \textbf{weakest team}: about 9--10 more minutes per 100 Elo points
+\item The other three ratings are not significant
+\item Suspense rises over time (0.6 minutes per year), which absorbs part of the H2H gap
+\end{itemize}
+\end{column}
+\end{columns}
+\src{112 groups. Elo per 100 points. Robust SEs in parentheses. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{frame}
+
 \begin{frame}{Higher suspense under head-to-head}
 \centering\small
 \begin{tabular}{l cc cc cc}
