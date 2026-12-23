@@ -73,6 +73,8 @@ code/
     suspense_check.py                          Suspense indicator; --apply writes it in the data files
     data_fixes.py                              Corrections applied by suspense_check.py --apply
     suspense_recheck.py                        Independent recomputation of every goal row
+    stoppage_fix.py                            First-half stoppage time at minute 45 (run after suspense_check.py --apply)
+    qual_changed.py                            qual_changed/qual_count: every change in the composition of the qualifying teams
     wc2026.py                                  2026 World Cup datasets under both rules, checked against the published tables
   merge/
     merge.ipynb                                goals_merged.xlsx, mbm_merged.xlsx
@@ -91,6 +93,8 @@ data/
                                                and head-to-head (uefa): goals, minute-by-minute, third-placed teams
   out/goals_merged.xlsx, mbm_merged.xlsx       World Cup under goal difference, Euro under head-to-head, all editions
   out/goals_analysis.xlsx, mbm_analysis.xlsx   Analysis sample, with h2h_rule and wc
+  replication/suspense_final.dta             Andrew Muteti Musau's independent reconstruction (Stata): same goals, suspense
+                                               and qualification changes in every row
 documents/
   regulations/                                 FIFA and UEFA tournament regulations
   suspense_by_goal.docx                        Suspense value of every goal row, with the reason
@@ -104,4 +108,4 @@ presentation/
   make_figures.py, figures/                    Slide figures
 ```
 
-**Order:** notebooks, `merge.ipynb`, `python code/wiki/suspense_check.py --apply`, `python code/wiki/suspense_recheck.py`, `python code/scrape/wc2026.py`, `python code/wiki/wc2026.py`, `python code/merge/analysis_data.py`, `regression.do` (Stata), `python code/estimation/suspense_estimates.py estimates.pkl`, `python code/estimation/make_tables.py estimates.pkl`, compile `paper/main.tex`, `python code/paper_docx.py paper/tb_football_<date>.docx`, `python code/suspense_doc.py`, `python presentation/make_figures.py`. The notebooks still contain the first version of the suspense logic, so `--apply` must be run after them (the last cell of `merge.ipynb` does it).
+**Order:** notebooks, `merge.ipynb`, `python code/wiki/suspense_check.py --apply`, `python code/wiki/stoppage_fix.py`, `python code/wiki/qual_changed.py`, `python code/wiki/suspense_recheck.py`, `python code/scrape/wc2026.py`, `python code/wiki/wc2026.py`, `python code/merge/analysis_data.py`, `regression.do` (Stata), `python code/estimation/suspense_estimates.py estimates.pkl`, `python code/estimation/make_tables.py estimates.pkl`, compile `paper/main.tex`, `python code/paper_docx.py paper/tb_football_<date>.docx`, `python code/suspense_doc.py`, `python presentation/make_figures.py`. The notebooks still contain the first version of the suspense logic, so `--apply` must be run after them (the last cell of `merge.ipynb` does it).

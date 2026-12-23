@@ -124,10 +124,10 @@ How does the tie-breaking rule affect suspense in the group stage?
 \end{block}
 \begin{itemize}\setlength{\itemsep}{0.5em}
 \item \textbf{Measure:} suspense equals one when one more goal could change the set of qualifying teams
-\item \textbf{Sample:} all tournaments with three points for a win, 112 groups, each under the rule it applied
-\item \textbf{Regressions:} suspense is 13 to 17 percentage points higher under H2H, and goals change the qualifying teams more often
-\item \textbf{But:} the estimates shrink and are mostly insignificant with a year trend
-\item \textbf{Rule or tournament?} H2H was used almost only at the Euros. The same groups under both rules have almost the same suspense
+\item \textbf{Main outcome:} minutes with suspense on the final matchday, under the rule as played; 112 groups
+\item \textbf{Result:} 64.6 minutes under H2H vs 51.2 under GD: \textbf{14.9 more minutes} with Elo controls
+\item \textbf{But:} 9.9 with a year trend, 8.1 if unplayed groups enter with two matches only; not significant
+\item \textbf{Rule or tournament?} H2H was used almost only at the Euros
 \end{itemize}
 \end{frame}
 
@@ -317,7 +317,7 @@ European Championship & 1996 to 2012 & 4 & Top two & H2H\\
 Variable & Definition\\
 \midrule
 \textit{suspense} & 1 if one more goal could change the set of qualifying teams\\
-\textit{qual\_changed} & 1 if the set of qualifying teams changes at this goal \\
+\textit{qual\_changed} & 1 if the composition of qualifying teams changes at this goal (also when lots start or stop deciding) \\
 \textit{qual\_count} & Cumulative number of changes within the group\\
 \midrule
 \textit{H2H\_rule} & 1 if the group was ranked by head-to-head, 0 by overall goal difference\\
@@ -345,14 +345,14 @@ Variable & Definition\\
  & Mean & SD & Mean & SD\\
 \midrule
 \multicolumn{5}{l}{\textit{Goal level (320 and 266 goals)}}\\
-Qual. changed & 0.18 & 0.39 & 0.27 & 0.45\\
-Qual. count & 0.69 & 0.96 & 1.06 & 1.33\\
+Qual. changed & 0.19 & 0.39 & 0.28 & 0.45\\
+Qual. count & 0.70 & 0.97 & 1.10 & 1.33\\
 Suspense & 0.47 & 0.50 & 0.62 & 0.49\\
 Elo, strongest in group & 1995.2 & 79.0 & 1993.9 & 67.8\\
 Elo, weakest in group & 1676.9 & 68.1 & 1691.5 & 112.8\\
 \midrule
 \multicolumn{5}{l}{\textit{Minute by minute (5,693 and 4,617 group minutes)}}\\
-Qual. changed & 0.14 & 0.35 & 0.24 & 0.43\\
+Qual. changed & 0.15 & 0.35 & 0.25 & 0.43\\
 Suspense & 0.57 & 0.50 & 0.72 & 0.45\\
 \bottomrule
 \end{tabular}
@@ -413,7 +413,22 @@ Netherlands & 2 & 0 & 0\\
 \src{Final scores: Netherlands 2--2 Mexico, Belgium 1--1 South Korea.}
 \end{frame}
 
-\begin{frame}{Regressions: the rule each group applied}
+\begin{frame}{Main outcome: minutes with suspense under the rule as played}
+\small
+For each group $g$: \quad $S_g=\sum_{t=1}^{90}\textit{suspense}_{gt}$, \ evaluated under the rule the group applied
+\[
+S_g=\alpha+\beta\,\textit{H2H\_rule}_g+\textstyle\sum_{r=1}^{4}\gamma_r\,\textit{elo}_g^{(r)}\;(+\,\delta\,\textit{year}_g)+\varepsilon_g
+\]
+\vspace{-0.3em}
+\begin{itemize}\setlength{\itemsep}{0.5em}
+\item OLS, one observation per group (112), robust standard errors
+\item \textbf{Why the rule as played:} teams choose how to play knowing the rule, so the suspense observed under a rule includes their response
+\item Ranking the same goals under the other rule holds these choices fixed: it only shows how the qualification arithmetic changes (backup)
+\item \textbf{Unplayed groups} in the ranking of thirds: both final matches at 0--0 (what is known at that moment); alternatives in the robustness
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Supporting models: goal and minute level}
 \small
 Goal level, logit (M1, M2: \textit{qual\_changed}; M4, M5: \textit{suspense}):
 \[
@@ -438,7 +453,7 @@ MBM-A, MBM-B & \textit{suspense}, \textit{qual\_changed} & Group level & 10,310 
 Average marginal effects for logit. With and without a year trend. Standard errors clustered by group; heteroskedasticity-robust for M3.
 \end{frame}
 
-\begin{frame}{What the regressions identify}
+\begin{frame}{What the comparison identifies}
 \begin{itemize}\setlength{\itemsep}{0.7em}
 \item $\beta$ compares groups ranked by head-to-head with groups ranked by overall goal difference, controlling for the strength of the teams
 \item The rule varies \textbf{mostly across tournaments}: H2H in all Euros, GD in all World Cups but 2026
@@ -446,13 +461,50 @@ Average marginal effects for logit. With and without a year trend. Standard erro
 \item So $\beta$ can also contain other differences between the tournaments: size, format, share of thirds that qualify
 \end{itemize}
 \vspace{0.6em}
-\begin{block}{Complement (backup)}
-Rank the \emph{same} groups under both rules, with the same goals: tournament held fixed, but it assumes teams would have scored the same goals
+\begin{block}{Not used as main evidence (backup)}
+Same goals under both rules: holds the tournament fixed, but also the strategic choices made under the rule in force
 \end{block}
 \end{frame}
 
 % ============================================================
 \section{Results}
+
+\begin{frame}{Suspense over the 90 minutes}
+\centering
+\includegraphics[width=0.9\textwidth]{suspense_rule.pdf}
+\vspace{-0.3em}
+\begin{itemize}\small
+\item Suspense falls during the match under both rules, as qualification is settled
+\item Higher under H2H at every minute: 0.84 vs 0.69 at kick-off, 0.56 vs 0.44 at minute 90
+\end{itemize}
+\end{frame}
+
+\begin{frame}{15 more minutes of suspense under head-to-head}
+\centering\small
+Minutes with \textit{suspense} $=1$ per final matchday (1 to 90): \textbf{GD 51.2}, \textbf{H2H 64.6} (raw $+13.5$, $p=0.040$)
+\vspace{0.5em}
+
+\begin{tabular}{l cc cc}
+\toprule
+H2H $-$ GD, minutes & \multicolumn{2}{c}{Elo controls} & \multicolumn{2}{c}{$+$ year trend}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Estimate & $p$ & Estimate & $p$\\
+\midrule
+Main specification & $\mathbf{+14.9}$ & 0.021 & $+9.9$ & 0.167\\
+Unplayed groups: first two matches only & $+8.1$ & 0.232 & $+5.1$ & 0.495\\
+Unplayed groups: final results & $+12.6$ & 0.054 & $+7.0$ & 0.327\\
+Without World Cup 2026 & $+14.0$ & 0.052 & $+10.1$ & 0.184\\
+Without World Cup 2006 & $+11.2$ & 0.092 & $+6.7$ & 0.359\\
+World Cup 2006 as H2H & $+7.4$ & 0.267 & $+2.8$ & 0.687\\
+Elo common support & $+13.5$ & 0.040 & $+8.6$ & 0.243\\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+\begin{itemize}\small
+\item Always positive; the size depends on the year trend and on how unplayed groups enter
+\end{itemize}
+\src{112 groups. OLS with the four Elo ratings, robust standard errors. Same results as Andrew's independent reconstruction.}
+\end{frame}
 
 \begin{frame}{Higher suspense under head-to-head}
 \centering\small
@@ -460,7 +512,7 @@ Rank the \emph{same} groups under both rules, with the same goals: tournament he
 \toprule
  & \multicolumn{2}{c}{M4: goal level} & \multicolumn{2}{c}{M5: goal level} & \multicolumn{2}{c}{MBM-A: minute level}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-H2H\_rule & $0.134^{*}$ & $0.085$ & $0.164^{**}$ & $0.084$ & $0.169^{**}$ & $0.113$\\
+H2H\_rule & $0.134^{*}$ & $0.085$ & $0.164^{**}$ & $0.084$ & $0.168^{**}$ & $0.113$\\
  & (0.074) & (0.077) & (0.074) & (0.080) & (0.068) & (0.077)\\
 Elo controls & Match & Match & Group & Group & Group & Group\\
 Year trend & No & Yes & No & Yes & No & Yes\\
@@ -482,8 +534,8 @@ Observations & 586 & 586 & 586 & 586 & 10,310 & 10,310\\
 \toprule
  & \multicolumn{2}{c}{M1: \textit{qual\_changed}} & \multicolumn{2}{c}{M2: \textit{qual\_changed}} & \multicolumn{2}{c}{M3: \textit{qual\_count}} & \multicolumn{2}{c}{MBM-B}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-H2H\_rule & $0.084^{*}$ & $0.050$ & $0.084^{*}$ & $0.035$ & $0.396^{*}$ & $0.260$ & $0.103^{**}$ & $0.085^{**}$\\
- & (0.046) & (0.046) & (0.049) & (0.048) & (0.230) & (0.230) & (0.042) & (0.043)\\
+H2H\_rule & $0.085^{*}$ & $0.048$ & $0.088^{*}$ & $0.035$ & $0.395^{*}$ & $0.251$ & $0.105^{**}$ & $0.086^{**}$\\
+ & (0.046) & (0.046) & (0.049) & (0.047) & (0.223) & (0.225) & (0.042) & (0.042)\\
 Elo controls & Match & Match & Group & Group & Group & Group & Group & Group\\
 Year trend & No & Yes & No & Yes & No & Yes & No & Yes\\
 $N$ & 586 & 586 & 586 & 586 & 112 & 112 & 10,310 & 10,310\\
@@ -491,49 +543,13 @@ $N$ & 586 & 586 & 586 & 586 & 112 & 112 & 10,310 & 10,310\\
 \end{tabular}
 \vspace{0.8em}
 \begin{itemize}
-\item A goal is 8.4 percentage points more likely to change the qualifying teams under H2H
+\item A goal is 8.5 percentage points more likely to change the qualifying teams under H2H
 \item Minute level (MBM-B): the only estimate significant also with a year trend
 \end{itemize}
 \src{M1, M2, MBM-B: logit, average marginal effects; M3: Poisson coefficient. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
 \end{frame}
 
-\begin{frame}{Suspense over the 90 minutes}
-\centering
-\includegraphics[width=0.9\textwidth]{suspense_rule.pdf}
-\vspace{-0.3em}
-\begin{itemize}\small
-\item Suspense falls during the match under both rules, as qualification is settled
-\item Higher under H2H at every minute: 0.84 vs 0.69 at kick-off, 0.56 vs 0.44 at minute 90
-\end{itemize}
-\end{frame}
-
-\begin{frame}{15 more minutes of suspense under head-to-head}
-\centering\small
-Minutes with \textit{suspense} $=1$ per final matchday (minutes 1 to 90): \textbf{GD 51.2}, \textbf{H2H 64.7}
-\vspace{0.6em}
-
-\begin{tabular}{l c c c}
-\toprule
-H2H $-$ GD & Minutes & SE & $p$\\
-\midrule
-Raw difference & $+13.5$ & -- & 0.039\\
-Elo controls & $\mathbf{+15.0}$ & (6.5) & 0.021\\
-Elo controls and year trend & $+9.9$ & (7.2) & 0.166\\
-\quad and 2006 as H2H & $+2.9$ & (7.0) & 0.678\\
-\midrule
-Same groups, both rules: World Cup & $+0.1$ & (1.2) & 0.946\\
-Same groups, both rules: Euro & $+3.1$ & (1.6) & 0.064\\
-\bottomrule
-\end{tabular}
-\vspace{0.8em}
-\begin{itemize}\small
-\item A final matchday under H2H has on average \textbf{15 more minutes with suspense} than one under GD
-\item The gap shrinks with a year trend and with 2006 as H2H, and is almost zero for the same groups
-\end{itemize}
-\src{112 groups. OLS of the number of minutes on the H2H dummy and the four Elo ratings, robust standard errors.}
-\end{frame}
-
-\begin{frame}{Subsamples and robustness}
+\begin{frame}{Supporting models: robustness}
 \centering\footnotesize
 \begin{tabular}{l cc cc cc}
 \toprule
@@ -541,23 +557,23 @@ Same groups, both rules: Euro & $+3.1$ & (1.6) & 0.064\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 H2H\_rule & M1 & M2 & MBM-B & M4 & M5 & MBM-A\\
 \midrule
-Two qualifying teams & $0.052$ & $0.039$ & $0.070$ & $0.130$ & $0.126$ & $0.191^{**}$\\
- & (0.046) & (0.049) & (0.050) & (0.080) & (0.087) & (0.082)\\
+Two qualifying teams & $0.056$ & $0.045$ & $0.076$ & $0.130$ & $0.126$ & $0.191^{**}$\\
+ & (0.046) & (0.048) & (0.049) & (0.080) & (0.087) & (0.082)\\
 Three qualifying teams & $0.759^{*}$ & $0.841^{*}$ & $0.577$ & $0.456$ & $0.403$ & $-0.413$\\
  & (0.442) & (0.454) & (0.454) & (0.746) & (0.826) & (0.669)\\
-Elo common support & $0.057$ & $0.046$ & $0.094^{**}$ & $0.082$ & $0.074$ & $0.099$\\
+Elo common support & $0.055$ & $0.044$ & $0.094^{**}$ & $0.082$ & $0.074$ & $0.098$\\
  & (0.048) & (0.049) & (0.043) & (0.081) & (0.083) & (0.080)\\
-Without World Cup 2026 & $0.092^{*}$ & $0.055$ & $0.105^{**}$ & $0.114$ & $0.080$ & $0.119$\\
- & (0.048) & (0.048) & (0.046) & (0.079) & (0.085) & (0.084)\\
-Without World Cup 2006 & $0.042$ & $0.029$ & $0.080^{*}$ & $0.063$ & $0.056$ & $0.077$\\
+Without World Cup 2026 & $0.093^{**}$ & $0.056$ & $0.106^{**}$ & $0.114$ & $0.080$ & $0.119$\\
+ & (0.047) & (0.048) & (0.045) & (0.079) & (0.085) & (0.084)\\
+Without World Cup 2006 & $0.040$ & $0.028$ & $0.080^{*}$ & $0.063$ & $0.056$ & $0.077$\\
  & (0.048) & (0.050) & (0.046) & (0.078) & (0.081) & (0.078)\\
-World Cup 2006 as H2H & $0.025$ & $0.019$ & $0.055$ & $0.035$ & $0.032$ & $0.035$\\
+World Cup 2006 as H2H & $0.021$ & $0.017$ & $0.054$ & $0.035$ & $0.032$ & $0.034$\\
  & (0.046) & (0.047) & (0.044) & (0.077) & (0.079) & (0.076)\\
 \bottomrule
 \end{tabular}
 \vspace{0.3em}
 \begin{itemize}\small
-\item 2006: the 2003 regulations put H2H first (changed to GD before the tournament). As H2H, estimates shrink to 2--6 points
+\item 2006 as H2H, as in its 2003 regulations: estimates shrink to 2--6 points
 \end{itemize}
 \src{All specifications include a year trend.}
 \end{frame}
@@ -576,22 +592,13 @@ World Cup 2026 & H2H & 0.581\\
 Euros 1996 to 2024 & H2H & 0.635\\
 \bottomrule
 \end{tabular}
-\hspace{1em}
-\begin{tabular}{l c c}
-\toprule
-Same groups, both rules & H2H $-$ GD & $p$\\
-\midrule
-World Cup (74 groups) & $0.000$ & 0.999\\
-Euro (38 groups) & $+0.019$ & 0.164\\
-\bottomrule
-\end{tabular}
 \vspace{0.8em}
 \begin{itemize}\small
 \item The 2026 World Cup lies between the earlier World Cups and the Euros
-\item Ranked under both rules, the same groups have almost the same average suspense
-\item \alert{Part of the regression gap likely reflects the tournaments, not only the rule}
+\item Part of the gap likely reflects the tournaments, not only the rule
+\item \alert{The data describe suspense under the rules as played; they leave open what would happen if a tournament switched rules}
+\item Same goals under both rules (backup): World Cup $-0.005$ ($p=0.77$), Euro $+0.010$ ($p=0.46$)
 \end{itemize}
-\src{Lower table: paired t-test on group means, goal level including kick-off (backup).}
 \end{frame}
 
 % ============================================================
@@ -599,10 +606,10 @@ Euro (38 groups) & $+0.019$ & 0.164\\
 
 \begin{frame}{Conclusion}
 \begin{itemize}\setlength{\itemsep}{0.7em}
-\item Groups ranked by \textbf{head-to-head} have more suspense: 13 to 17 percentage points in the regressions, \textbf{15 more minutes} per final matchday
-\item They also have more \textbf{actual changes} in the qualifying teams
-\item The estimates are fragile: smaller and mostly insignificant with a year trend
-\item H2H was applied almost only at the Euros, and the same groups under both rules give almost the same suspense
+\item A final matchday under \textbf{head-to-head} has \textbf{14.9 more minutes} with suspense, out of 90 (Elo controls)
+\item Goal- and minute-level models agree: more suspense and more \textbf{actual changes} in the qualifying teams
+\item The size is fragile: 9.9 minutes with a year trend, 8.1 when unplayed groups enter with two matches only, not significant
+\item H2H was applied almost only at the Euros, so the comparison partly reflects the tournaments
 \end{itemize}
 \vspace{0.6em}
 \begin{block}{Policy}
@@ -613,7 +620,7 @@ We find no sign that the move to head-to-head for 2026 reduces suspense on the f
 \begin{frame}{Limitations and next steps}
 \begin{itemize}\setlength{\itemsep}{0.6em}
 \item \textbf{Rule and tournament:} H2H is almost only observed at the Euros; future 48-team World Cups will separate the two
-\item \textbf{Behaviour:} the same-groups comparison assumes teams play the same under another rule
+\item \textbf{Unplayed groups:} the gap depends on how groups still to play enter the ranking of thirds (8 to 15 minutes)
 \item \textbf{Rules by year:} regulations of the 1994 and 1998 World Cups to be confirmed
 \item \textbf{Binary measure:} a probability-based version would add intensity
 \item \textbf{Demand:} we do not observe audiences, so the link to viewing rests on the literature
@@ -639,21 +646,20 @@ We find no sign that the move to head-to-head for 2026 reduces suspense on the f
  & Groups & H2H & GD & H2H $-$ GD & t-test & Wilcoxon\\
 \midrule
 \multicolumn{7}{l}{\textit{World Cup 1994 to 2026}}\\
-Suspense & 74 & 0.556 & 0.556 & $0.000$ & 0.999 & 0.986\\
-Qualification count & 74 & 0.509 & 0.536 & $-0.027$ & 0.462 & 0.578\\
+Suspense & 74 & 0.517 & 0.522 & $-0.005$ & 0.768 & 0.790\\
+Qualification count & 74 & 0.623 & 0.664 & $-0.041$ & 0.388 & 0.312\\
 \midrule
 \multicolumn{7}{l}{\textit{European Championship 1996 to 2024}}\\
-Suspense & 38 & 0.690 & 0.671 & $+0.019$ & 0.164 & 0.188\\
-Qualification count & 38 & 0.807 & 0.903 & $-0.096$ & 0.317 & 0.625\\
+Suspense & 37 & 0.637 & 0.627 & $+0.010$ & 0.463 & 0.500\\
+Qualification count & 37 & 1.033 & 1.148 & $-0.115$ & 0.311 & 0.625\\
 \bottomrule
 \end{tabular}
 \vspace{1em}
 \begin{itemize}
-\item Same goals, each group ranked under both rules
-\item Minute by minute: World Cup $+0.001$ ($p=0.930$), Euro $+0.034$ ($p=0.064$)
-\item Holds the tournament fixed, but assumes no behavioural response to the rule
+\item Same goals, each group ranked under both rules: holds fixed the strategic choices made under the rule in force
+\item Minute by minute: World Cup $+0.001$ ($p=0.930$), Euro $+0.034$ ($p=0.063$, 38 groups)
 \end{itemize}
-\src{Group means over goal-level observations, including kick-off.}
+\src{Group means over the goals of the final matchday (Euro 2024 Group C had none).}
 \end{frame}
 
 \begin{frame}{Backup: the rule matters in few groups}
@@ -661,8 +667,8 @@ Qualification count & 38 & 0.807 & 0.903 & $-0.096$ & 0.317 & 0.625\\
 \includegraphics[width=0.85\textwidth]{group_differences.pdf}
 \vspace{-0.3em}
 \begin{itemize}\small
-\item World Cup: 13 of 74 groups differ, GD higher in 7 of them. Euro: 5 of 38, GD higher in 1
-\item The gap does not differ significantly between the two tournaments (Welch test, $p=0.32$)
+\item World Cup: 12 of 74 groups differ, GD higher in 7 of them. Euro: 3 of 37, GD higher in 1
+\item The gap does not differ significantly between the two tournaments (Welch test, $p=0.48$)
 \end{itemize}
 \src{Bars show H2H minus GD. Groups with no difference are not shown.}
 \end{frame}
@@ -676,14 +682,14 @@ Qualification count & 38 & 0.807 & 0.903 & $-0.096$ & 0.317 & 0.625\\
 Correlation & H2H & GD & H2H & GD\\
 \midrule
 \multicolumn{5}{l}{\textit{Goal level}}\\
-Suspense and qualification count & 0.555 & 0.655 & 0.417 & 0.493\\
-Suspense and Elo std & $-0.098$ & $-0.127$ & $-0.042$ & $-0.058$\\
-Qualification count and Elo std & $-0.139$ & $-0.210$ & 0.108 & 0.152\\
+Suspense and qualification count & 0.622 & 0.738 & 0.502 & 0.575\\
+Suspense and Elo std & $-0.113$ & $-0.145$ & $-0.042$ & $-0.053$\\
+Qualification count and Elo std & $-0.117$ & $-0.194$ & 0.062 & 0.109\\
 \midrule
 \multicolumn{5}{l}{\textit{Minute by minute}}\\
-Suspense and qualification count & 0.525 & 0.582 & 0.372 & 0.455\\
-Suspense and Elo std & $-0.100$ & $-0.126$ & $-0.014$ & $-0.008$\\
-Qualification count and Elo std & $-0.132$ & $-0.208$ & 0.101 & 0.104\\
+Suspense and qualification count & 0.530 & 0.590 & 0.384 & 0.470\\
+Suspense and Elo std & $-0.100$ & $-0.126$ & $-0.016$ & $-0.011$\\
+Qualification count and Elo std & $-0.122$ & $-0.199$ & 0.073 & 0.076\\
 \bottomrule
 \end{tabular}
 \vspace{0.8em}
@@ -719,7 +725,7 @@ More balanced World Cup groups have somewhat more suspense. In the Euro the corr
 \end{column}
 \end{columns}
 \vspace{0.6em}
-\textit{Robustness:} if unplayed groups enter the thirds' ranking with their first two matches only (instead of 0--0), the H2H $-$ GD difference in suspense for the same groups is $-0.004$ in the World Cup ($p=0.76$) and $+0.026$ in the Euro ($p=0.09$).
+\textit{Robustness:} if unplayed groups enter the thirds' ranking with their first two matches only (instead of 0--0), the H2H $-$ GD difference in suspense for the same groups is $-0.010$ in the World Cup ($p=0.55$) and $+0.018$ in the Euro ($p=0.26$).
 \end{frame}
 
 \begin{frame}[allowframebreaks,noframenumbering]{References}

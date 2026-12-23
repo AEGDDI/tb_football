@@ -126,13 +126,14 @@ def rows(M, G):
         q = G[(G.stage == m.stage) & (G.home_team == m.home_team) & (G.away_team == m.away_team)]
         assert (q.scorer_nationality == m.home_team).sum() == x and (q.scorer_nationality == m.away_team).sum() == y, m
         for r in q.itertuples():
-            # same convention as the other tournaments: 45+2 is minute 47, 90+3 is minute 93
+            # same convention as the other tournaments (code/wiki/stoppage_fix.py): 45+2 is minute 45, 90+3 is minute 93
             out.append(dict(base, scorer_name=r.scorer_name, scorer_nationality=r.scorer_nationality,
-                            goal_minute=r.base + r.et, goal_minute_et=r.et, half_time=1 if r.base <= 45 else 2,
+                            goal_minute=r.base if r.base <= 45 else r.base + r.et, goal_minute_et=r.et,
+                            half_time=1 if r.base <= 45 else 2,
                             own_goal=r.own_goal, penalty=r.penalty, goal_et=int(r.base + r.et > 90)))
     d = pd.DataFrame(out)
     d['_k'] = d.short_date + d.time
-    d = d.sort_values(['stage', '_k', 'home_team', 'goal_minute'], kind='stable').drop(columns='_k')
+    d = d.sort_values(['stage', '_k', 'home_team', 'goal_minute', 'goal_minute_et'], kind='stable').drop(columns='_k')
     return d.reset_index(drop=True)
 
 

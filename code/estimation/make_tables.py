@@ -187,7 +187,8 @@ for lab, v, l in ROWS3:
     L.append(f"{lab} & & & {f3(P[v, l]['welch'])} & " + BS)
 L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
       r'\item \textit{Note:} Every group is ranked under both rules with the same goals. For each group we compute the mean '
-      r'of the variable over its observations under each rule. Reported values are means of the group differences, '
+      r'of the variable over its observations under each rule: its goals at the goal level (groups without a goal on the final '
+      r'matchday are left out) and its minutes at the minute level. Reported values are means of the group differences, '
       r'head-to-head (H2H) minus overall goal difference (GD), with 95\% confidence intervals. The paired t-test tests whether '
       r'the mean difference is zero, and the Wilcoxon signed-rank test (zero differences excluded) whether the differences '
       r'are centred on zero. The Welch test compares the group differences of the two tournaments, without assuming equal '
@@ -209,7 +210,8 @@ for lab, k in VAR:
 L[-1] = L[-1][:-5]
 L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
       r'\item \textit{Note:} Mean of the group differences in suspense, head-to-head minus overall goal difference, with the '
-      r'$p$-value of the paired t-test in parentheses and, in brackets, the number of groups and the number of groups in '
+      r'$p$-value of the paired t-test in parentheses and, in brackets, the number of groups (at the goal level, groups with at '
+      r'least one goal on the final matchday) and the number of groups in '
       r'which the two rules differ. The main specification counts a goal that changes whether the third-placed team is '
       r'among the best thirds, with the final matches of groups not yet played treated as 0--0. Each other row changes one '
       r'element of the main specification. The last row excludes the two World Cups for which we could not consult the '
@@ -229,50 +231,58 @@ for c, cname in (('eu', 'European Championship'), ('wc', 'World Cup')):
         wr(f'corr_{c}{suf}.tex', L)
 
 
-# ---------------------------------------------------------------- minutes with suspense per final matchday
+# ---------------------------------------------------------------- main table: minutes with suspense per final matchday
+def est2(x):
+    """Estimate and standard error with two decimals (minutes)."""
+    star = '^{***}' if x[2] < .01 else '^{**}' if x[2] < .05 else '^{*}' if x[2] < .1 else ''
+    v = f'{x[0]:.2f}'
+    return f'${v if v[0] == "-" else chr(92) + "phantom{-}" + v}{star}$', f'$({x[1]:.2f})$'
+
+
 def minutes_table():
-    """Minutes 1-90 of a group's final matchday with suspense = 1: head-to-head minus overall goal difference."""
-    import statsmodels.formula.api as smf
+    """OLS of the minutes 1-90 of a group's final matchday with suspense = 1, under the rule the group applied."""
     from scipy import stats
-    m = D['mbm'][(D['mbm'].match_minute >= 1) & (D['mbm'].match_minute <= 90)]
-    g = m.groupby(['year', 'stage', 'wc']).agg(
-        susp=('suspense', 'sum'), susp06=('suspense06', 'sum'), n=('suspense', 'size'), h2h=('h2h_rule', 'first'),
-        h2h06=('h2h_rule06', 'first'), e1=('elo1st', 'first'), e2=('elo2nd', 'first'), e3=('elo3rd', 'first'),
-        e4=('elo4th', 'first'), year_=('year', 'first')).reset_index(drop=True)
-    assert (g.n == 90).all()
-    g['yc'] = g.year_ - 2000
-    a, b = g[g.h2h == 0].susp, g[g.h2h == 1].susp
-    rows = [('Raw difference', b.mean() - a.mean(), None, stats.ttest_ind(b, a, equal_var=False).pvalue, len(g))]
-    for lab, f, h in (('Elo controls', 'susp ~ h2h + e1 + e2 + e3 + e4', 'h2h'),
-                      ('Elo controls and year trend', 'susp ~ h2h + e1 + e2 + e3 + e4 + yc', 'h2h'),
-                      ('Elo controls and year trend, 2006 as head-to-head', 'susp06 ~ h2h06 + e1 + e2 + e3 + e4 + yc', 'h2h06')):
-        r = smf.ols(f, g).fit(cov_type='HC1')
-        rows.append((lab, r.params[h], r.bse[h], r.pvalues[h], len(g)))
-    same = []
-    for c, lab in (('wc', 'World Cup 1994--2026'), ('eu', 'European Championship 1996--2024')):
-        s = {r: D[c, r, 'mbm'].query('1 <= match_minute <= 90').groupby(['year', 'stage']).suspense.sum() for r in E.RULES}
-        d = s['uefa'] - s['fifa']
-        se = d.std(ddof=1) / len(d) ** .5
-        same.append((lab, d.mean(), se, stats.ttest_1samp(d, 0).pvalue, len(d)))
-    L = [r'\begin{table}[H]', r'\centering', r'\small',
-         r'\caption{Minutes with suspense on the final matchday: head-to-head minus overall goal difference}',
-         r'\label{tab:susp_minutes}', r'\begin{threeparttable}', r'\begin{tabular}{lcccc}', r'\toprule',
-         r' & Minutes & SE & $p$ & Groups ' + BS, r'\midrule',
-         f'\\multicolumn{{5}}{{l}}{{\\textit{{Groups under the rule applied: {GD} {a.mean():.1f}, {H2H} {b.mean():.1f} minutes}}}} ' + BS]
-    for part in (rows, same):
-        if part is same:
-            L += [r'\midrule', r'\multicolumn{5}{l}{\textit{Same groups, both rules (paired)}} ' + BS]
-        for lab, v, se, p, n in part:
-            L.append(f'{lab} & ${v:+.1f}$ & ' + (f'({se:.1f})' if se is not None else '--') + f' & {f3(p)} & {n} ' + BS)
-    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]', r'\small',
-          r'\item \textit{Note:} Number of minutes, from minute 1 to minute 90 of the final matchday, in which '
-          r'\textit{suspense} equals 1, per group (both matches of a group are played at the same time). Upper panel: '
-          f'groups ranked under the rule they applied ({SAMPLE_GD}: {GD}; {SAMPLE_H2H}: {H2H}); raw difference with a '
-          r'Welch test, and OLS of the number of minutes on the head-to-head dummy with the four group-level Elo ratings '
-          r'and heteroskedasticity-robust standard errors. Lower panel: every group ranked under both rules with the same '
-          r'goals, paired t-test.', r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
+    G, M = R['G'], R['M']
+    gd, hh = G[G.h2h == 0].main, G[G.h2h == 1].main
+    raw = (hh.mean() - gd.mean(), stats.ttest_ind(hh, gd, equal_var=False).pvalue)
+    L = [r'\begin{table}[H]', r'\centering', r'\caption{Minutes with suspense on the final matchday (OLS)}',
+         r'\label{tab:susp_minutes}', r'\begin{threeparttable}', r'\small', r'\begin{tabular}{l cc}', r'\toprule',
+         r' & (1) & (2) ' + BS, r'\midrule', r'\multicolumn{3}{l}{\textit{Panel A: Main specifications}} ' + BS + '[2pt]']
+    cols = [M['main', False], M['main', True]]
+    for v, lab in (('h2h', 'Head-to-head rule'), ('e1', r'Elo, strongest team in the group (\textit{elo1st})'),
+                   ('e2', r'Elo, second (\textit{elo2nd})'), ('e3', r'Elo, third (\textit{elo3rd})'),
+                   ('e4', r'Elo, weakest team in the group (\textit{elo4th})'), ('yc', 'Year trend (years since 2000)'),
+                   ('Intercept', 'Constant')):
+        a = [est2((c['params'][v], c['bse'][v], c['p'][v])) if v in c['params'] else ('', '') for c in cols]
+        L.append(f'{lab} & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
+        L.append(' & ' + ' & '.join(x[1] for x in a) + ' ' + BS + '[2pt]')
+    L.append('Groups & ' + ' & '.join(str(c['n']) for c in cols) + ' ' + BS)
+    L.append(r'$R^2$ & ' + ' & '.join(f"{c['r2']:.3f}" for c in cols) + ' ' + BS)
+    L += [r'\midrule', r'\multicolumn{3}{l}{\textit{Panel B: Robustness, head-to-head rule only}} ' + BS + '[2pt]',
+          r' & Elo controls & $+$Year trend ' + BS]
+    for k, lab in (('two', 'Unplayed groups: first two matches only'), ('final', 'Unplayed groups: final results'),
+                   ('no26', 'Without World Cup 2026'), ('no06', 'Without World Cup 2006'),
+                   ('alt06', 'World Cup 2006 as head-to-head'), ('ov', 'Elo common support')):
+        a = [est2((M[k, t]['params']['h2h'], M[k, t]['bse']['h2h'], M[k, t]['p']['h2h'])) for t in (False, True)]
+        L.append(f'{lab} & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
+        L.append(' & ' + ' & '.join(x[1] for x in a) + ' ' + BS)
+    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\small',
+          r'\item \textit{Notes:} The dependent variable is the number of minutes, from minute 1 to minute 90 of the '
+          r'final matchday, in which \textit{suspense} equals 1 under the rule the group applied (both matches of a group '
+          f'are played at the same time); one observation per group. ' + COMMON + 'On average, groups have '
+          f'{gd.mean():.1f} such minutes under {GD} and {hh.mean():.1f} under {H2H} (raw difference '
+          f'{raw[0]:+.1f}, Welch test $p = {f3(raw[1])}$). Elo effects are per 100 rating points. '
+          'Heteroskedasticity-robust standard errors. Panel~B: groups whose final matchday is still to be played enter '
+          'the ranking of third-placed teams with their first two matches only, or with their final results, instead of '
+          '0--0; the samples without the 2026 and without the 2006 World Cup; the 2006 World Cup ranked by head-to-head, '
+          'as in the regulations ratified in 2003; groups whose Elo ratings lie within the range of both rules. ' + STARS,
+          r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
     wr('susp_minutes.tex', L)
-    print('minutes', 'GD', round(a.mean(), 1), 'H2H', round(b.mean(), 1), [(x[0], round(x[1], 1), x[2] and round(x[2], 1), round(x[3], 3)) for x in rows + same])
+    print('minutes means GD', round(gd.mean(), 2), 'H2H', round(hh.mean(), 2), 'raw', round(raw[0], 2), 'p', round(raw[1], 3))
+    for k in sorted(M):
+        x = M[k]
+        print('minutes', k, round(x['params']['h2h'], 2), round(x['bse']['h2h'], 2), round(x['p']['h2h'], 3), x['n'],
+              {v: (round(x['params'][v], 2), round(x['p'][v], 3)) for v in x['params'] if v != 'h2h'})
 
 
 minutes_table()
@@ -348,7 +358,7 @@ for (v, l), p in P.items():
     print('paired', v, l, {c: {k: (round(p[c][k], 3) if isinstance(p[c][k], float) else p[c][k]) for k in
                                 ('n', 'fifa', 'uefa', 'diff', 'lo', 'hi', 't', 'w', 'differ')} for c in ('wc', 'eu')},
           'welch', round(p['welch'], 3))
-for k, b in B.items():
+for k, b in ((k, b) for k, b in B.items() if not k.startswith('_')):
     print('robust', k, {c: [(round(b[l][c]['diff'], 3), round(b[l][c]['t'], 3)) for l in ('goals', 'mbm')] for c in ('wc', 'eu')})
 for k, v in sorted(C.items()):
     print('corr', k, [round(x, 2) for x in (v[0][1], v[0][2], v[1][2])])

@@ -44,7 +44,7 @@ def load():
         assert last.ko.nunique() == 1 and m.ko.iloc[-3] < last.ko.iloc[0], st
         pair = [(r.home_team, r.away_team) for r in last.itertuples()]
         goals = q[(q.goal_minute > 0) & q.set_index(['home_team', 'away_team']).index.isin(pair)]
-        G[st] = dict(res=res, pair=pair, ko=last.ko.iloc[0], goals=goals.sort_values('goal_minute', kind='stable'))
+        G[st] = dict(res=res, pair=pair, ko=last.ko.iloc[0], goals=goals.sort_values(['goal_minute', 'goal_minute_et'], kind='stable'))
     return G, elo
 
 
@@ -137,7 +137,8 @@ def build(G, elo, rule, unplayed='zero', group_only=False, details=False):
                              **state(res, rule, thirds, g['pair'], group_only)))
         assert res == g['res'], st
     d = pd.DataFrame(rows)
-    q = d.qualified_teams.map(lambda s: frozenset(ast.literal_eval(s)))
+    # composition of the qualifying teams: the possible sets, several if lots would decide (as in qual_changed.py)
+    q = d['now'].map(lambda v: tuple(map(tuple, v)))
     d['qual_changed'] = (q != q.groupby(d.stage).shift()).astype(int) * d.stage.duplicated().astype(int)
     d['qual_count'] = d.groupby('stage').qual_changed.cumsum()
     d['new_top_teams'] = d['h2h'] = None

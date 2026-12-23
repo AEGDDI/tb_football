@@ -43,11 +43,17 @@ def data():
     return D
 
 
+def goals_only(d, level):
+    """Goal level: the goals of the final matchday, without the kick-off row of each group."""
+    return d[d.goal_minute > 0] if level == 'goals' else d
+
+
 def paired(D, v='suspense', level='goals'):
-    """Head-to-head minus overall goal difference, group means, same groups."""
+    """Head-to-head minus overall goal difference, group means, same groups. At the goal level the mean is over the
+    goals, so groups without a goal on the final matchday are left out."""
     out = {}
     for c in ('wc', 'eu'):
-        f, u = (D[c, r, level].groupby(KEY)[v].mean() for r in RULES)
+        f, u = (goals_only(D[c, r, level], level).groupby(KEY)[v].mean() for r in RULES)
         d = u - f
         nz = d[d.abs() > 1e-12].round(10)
         h = stats.t.ppf(.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
@@ -148,13 +154,16 @@ def robustness(D):
                 V[c, r, l] = D[c, r, l][KEY + [col]].assign(v=D[c, r, l].suspense.values)
     out['main'] = test(V)
     out['sample'] = test(V, lambda d: ~d.year.isin([1994, 1998]))
+    out['_mbm'] = {}
     for name in ('two', 'final'):
         def goals_of(c, r, name=name):
             if c == '2026':
                 return W.build(G26, elo26, r, unplayed=name).rename(columns={'suspense': 'v'})
             g, _ = K.run(c, r, unplayed=name)
             return g.assign(v=g.v.astype(int))
-        out[name] = test(variant(goals_of))
+        Vn = variant(goals_of)
+        out['_mbm'][name] = {c: Vn[c] for c in Vn if c[2] == 'mbm'}   # minute values, for group_minutes()
+        out[name] = test(Vn)
 
     def goals_group(c, r):
         if c == '2026':
@@ -169,8 +178,55 @@ def corr(D, comp, rule, level):
     """Group level: standard deviation of the four Elo ratings, average qualification count, average suspense."""
     m = D[level]
     e = m[m.wc == (comp == 'wc')].groupby(KEY)[['elo1st', 'elo2nd', 'elo3rd', 'elo4th']].first().std(axis=1, ddof=0)
-    g = D[comp, rule, level].groupby(KEY)[['qual_count', 'suspense']].mean()
+    g = goals_only(D[comp, rule, level], level).groupby(KEY)[['qual_count', 'suspense']].mean()
     return pd.concat([e.rename('elo'), g], axis=1).corr().values
+
+
+def group_minutes(D, B):
+    """One row per group: minutes 1-90 of the final matchday with suspense = 1, under the rule the group applied.
+    main: unplayed groups at 0-0; two: unplayed groups with their first two matches only; final: with their final
+    results; main06: the 2006 World Cup ranked by head-to-head. With the Elo ratings, the year and the samples."""
+    m = D['mbm'][(D['mbm'].match_minute >= 1) & (D['mbm'].match_minute <= 90)]
+    g = m.groupby(KEY + ['wc']).agg(
+        main=('suspense', 'sum'), main06=('suspense06', 'sum'), n=('suspense', 'size'), h2h=('h2h_rule', 'first'),
+        h2h06=('h2h_rule06', 'first'), e1=('elo1st', 'first'), e2=('elo2nd', 'first'), e3=('elo3rd', 'first'),
+        e4=('elo4th', 'first'), third=('third_qualify', 'max')).reset_index()
+    assert (g.n == 90).all()
+    for name, V in B['_mbm'].items():
+        parts = []
+        for c in ('wc', 'eu'):
+            for r in RULES:
+                x = V[c, r, 'mbm']
+                x = x[(x.match_minute >= 1) & (x.match_minute <= 90)].groupby(KEY).v.sum().rename(name).reset_index()
+                x['wc'], x['rule'] = int(c == 'wc'), r
+                parts.append(x)
+        x = pd.concat(parts)
+        applied = lambda d: (d.wc == 0) & (d.rule == 'uefa') | (d.wc == 1) & ((d.year == 2026) == (d.rule == 'uefa'))
+        g = g.merge(x[applied(x)].drop(columns='rule'), on=KEY + ['wc'], how='left')
+    g['yc'] = g.year - 2000
+    lo, hi = (max(g[g.h2h == k].e4.min() for k in (0, 1)), min(g[g.h2h == k].e1.max() for k in (0, 1)))
+    g['ov'] = ((g.e4 >= lo) & (g.e1 <= hi)).astype(int)
+    assert g[['two', 'final']].notna().all().all()
+    return g
+
+
+MIN_SPECS = (('main', 'main', 'h2h', None), ('two', 'two', 'h2h', None), ('final', 'final', 'h2h', None),
+             ('no26', 'main', 'h2h', 'year < 2026'), ('no06', 'main', 'h2h', 'year != 2006'),
+             ('alt06', 'main06', 'h2h06', None), ('ov', 'main', 'h2h', 'ov == 1'))
+
+
+def minutes_regs(g):
+    """OLS of the suspense minutes of a group on the rule, with the four Elo ratings (per 100 points) and without or
+    with a year trend; heteroskedasticity-robust (HC1) standard errors. {(spec, trend): fitted result}."""
+    out = {}
+    d = g.assign(**{f'e{i}': g[f'e{i}'] / 100 for i in range(1, 5)})
+    for k, y, h, cond in MIN_SPECS:
+        z = d.query(cond) if cond else d
+        for t in ('', ' + yc'):
+            r = smf.ols(f'{y} ~ {h} + e1 + e2 + e3 + e4{t}', z).fit(cov_type='HC1')
+            out[k, bool(t)] = dict(params=r.params.rename({h: 'h2h'}).to_dict(), bse=r.bse.rename({h: 'h2h'}).to_dict(),
+                                   p=r.pvalues.rename({h: 'h2h'}).to_dict(), n=int(r.nobs), r2=r.rsquared)
+    return out
 
 
 if __name__ == '__main__':
@@ -179,4 +235,6 @@ if __name__ == '__main__':
     out = dict(P={(v, l): paired(D, v, l) for v in ('suspense', 'qual_count') for l in ('goals', 'mbm')}, Q=regs(D),
                C={(c, r, l): corr(D, c, r, l) for c in ('wc', 'eu') for r in RULES for l in ('goals', 'mbm')},
                B=robustness(D))
+    out['G'] = group_minutes(D, out['B'])
+    out['M'] = minutes_regs(out['G'])
     pickle.dump({None: out}, open(sys.argv[1], 'wb'))

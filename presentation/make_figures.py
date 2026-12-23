@@ -2,7 +2,7 @@
 
 python make_figures.py
   figures/suspense_rule.pdf      average suspense per minute under the rule each group applied
-  figures/group_differences.pdf  same groups under both rules: mean suspense, head-to-head minus overall goal difference
+  figures/group_differences.pdf  same groups under both rules: mean suspense over the goals, head-to-head minus overall goal difference
 """
 import sys
 from pathlib import Path
@@ -39,7 +39,7 @@ plt.close(fig)
 NAME = {'wc': 'World Cup', 'eu': 'Euro'}
 fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.6), gridspec_kw={'width_ratios': (1.6, 1)})
 for ax, c in zip(axs, NAME):
-    g = {r: D[c, r, 'goals'].groupby(['year', 'stage']).suspense.mean() for r in E.RULES}
+    g = {r: E.goals_only(D[c, r, 'goals'], 'goals').groupby(['year', 'stage']).suspense.mean() for r in E.RULES}   # over the goals
     d = g['uefa'] - g['fifa']
     nz = d[d.abs() > 1e-9].sort_values()
     ax.barh([f'{y} {s}' for y, s in nz.index], nz, color=[ORANGE if v > 0 else BLUE for v in nz], height=.62)
