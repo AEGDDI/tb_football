@@ -2,7 +2,6 @@
 
 python make_figures.py
   figures/suspense_rule.pdf      average suspense per minute under the rule each group applied
-  figures/group_differences.pdf  same groups under both rules: mean suspense over the goals, head-to-head minus overall goal difference
 """
 import sys
 from pathlib import Path
@@ -36,23 +35,4 @@ fig.tight_layout()
 fig.savefig(OUT / 'suspense_rule.pdf')
 plt.close(fig)
 
-NAME = {'wc': 'World Cup', 'eu': 'Euro'}
-fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.6), gridspec_kw={'width_ratios': (1.6, 1)})
-for ax, c in zip(axs, NAME):
-    g = {r: E.goals_only(D[c, r, 'goals'], 'goals').groupby(['year', 'stage']).suspense.mean() for r in E.RULES}   # over the goals
-    d = g['uefa'] - g['fifa']
-    nz = d[d.abs() > 1e-9].sort_values()
-    ax.barh([f'{y} {s}' for y, s in nz.index], nz, color=[ORANGE if v > 0 else BLUE for v in nz], height=.62)
-    for k, v in enumerate(nz):
-        ax.text(v + (.02 if v > 0 else -.02), k, f'{v:+.2f}', va='center', ha='left' if v > 0 else 'right', fontsize=12)
-    ax.axvline(0, color='#777777', lw=1)
-    ax.set_xlim(-.8, .8)
-    ax.tick_params(axis='y', length=0, labelsize=12.5)
-    ax.tick_params(axis='x', labelsize=11)
-    ax.spines['left'].set_visible(False)
-    ax.set_title(f'{NAME[c]}: {len(nz)} of {len(d)} groups differ', loc='left', fontsize=14, weight='bold')
-    ax.set_xlabel('Mean suspense, H2H minus GD')
-fig.tight_layout()
-fig.savefig(OUT / 'group_differences.pdf')
-plt.close(fig)
-print('written', OUT / 'suspense_rule.pdf', OUT / 'group_differences.pdf')
+print('written', OUT / 'suspense_rule.pdf')

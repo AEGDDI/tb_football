@@ -265,7 +265,7 @@ Csat\'o \& Gyimesi (2026) & Simulations, 2026 World Cup & The change in tie-brea
 \end{frame}
 
 % ============================================================
-\section{Data}
+\section{Institutional setting and data}
 
 \begin{frame}{Data sources and sample}
 \begin{itemize}
@@ -423,7 +423,6 @@ S_g=\alpha+\beta\,\textit{H2H\_rule}_g+\textstyle\sum_{r=1}^{4}\gamma_r\,\textit
 \begin{itemize}\setlength{\itemsep}{0.5em}
 \item OLS, one observation per group (112), robust standard errors
 \item \textbf{Why the rule as played:} teams choose how to play knowing the rule, so the suspense observed under a rule includes their response
-\item Ranking the same goals under the other rule holds these choices fixed: it only shows how the qualification arithmetic changes (backup)
 \item \textbf{Unplayed groups} in the ranking of thirds: both final matches at 0--0 (what is known at that moment); alternatives in the robustness
 \end{itemize}
 \end{frame}
@@ -455,15 +454,11 @@ Average marginal effects for logit. With and without a year trend. Standard erro
 
 \begin{frame}{What the comparison identifies}
 \begin{itemize}\setlength{\itemsep}{0.7em}
-\item $\beta$ compares groups ranked by head-to-head with groups ranked by overall goal difference, controlling for the strength of the teams
+\item $\beta$ compares groups ranked by head-to-head with groups ranked by overall goal difference, controlling for the teams' abilities
 \item The rule varies \textbf{mostly across tournaments}: H2H in all Euros, GD in all World Cups but 2026
 \item The 2026 World Cup is the only H2H group of World Cups (12 groups)
 \item So $\beta$ can also contain other differences between the tournaments: size, format, share of thirds that qualify
 \end{itemize}
-\vspace{0.6em}
-\begin{block}{Not used as main evidence (backup)}
-Same goals under both rules: holds the tournament fixed, but also the strategic choices made under the rule in force
-\end{block}
 \end{frame}
 
 % ============================================================
@@ -633,7 +628,6 @@ Euros 1996 to 2024 & H2H & 0.635\\
 \item The 2026 World Cup lies between the earlier World Cups and the Euros
 \item Part of the gap likely reflects the tournaments, not only the rule
 \item \alert{The data describe suspense under the rules as played; they leave open what would happen if a tournament switched rules}
-\item Same goals under both rules (backup): World Cup $-0.005$ ($p=0.77$), Euro $+0.010$ ($p=0.46$)
 \end{itemize}
 \end{frame}
 
@@ -647,10 +641,19 @@ Euros 1996 to 2024 & H2H & 0.635\\
 \item The size is fragile: 9.9 minutes with a year trend, 8.1 when unplayed groups enter with two matches only, not significant
 \item H2H was applied almost only at the Euros, so the comparison partly reflects the tournaments
 \end{itemize}
-\vspace{0.6em}
-\begin{block}{Policy}
-We find no sign that the move to head-to-head for 2026 reduces suspense on the final matchday. It may affect incentives in other ways (Csat\'o, 2023; Csat\'o \& Gyimesi, 2026).
+\vspace{0.4em}
+\begin{block}{A different perspective}
+Csat\'o (2023) and Csat\'o \& Gyimesi (2026): head-to-head makes the last round less open. With our measure, groups ranked by head-to-head have \textbf{more} suspense, not less
 \end{block}
+\end{frame}
+
+\begin{frame}{Implications for organizers}
+\begin{itemize}\setlength{\itemsep}{0.8em}
+\item Suspense during play raises demand and TV audiences (Alavy et al., 2010; Bizzozero et al., 2016; Buraimo et al., 2020): minutes with an open qualification picture are a design dimension, with fairness and incentives
+\item No sign that the 2026 move to head-to-head reduces suspense on the final matchday; incentives may change in other ways
+\item \textbf{Teams' abilities matter:} a stronger weakest team gives more minutes with suspense, so seeding that reduces imbalance within groups also keeps the final matchday open
+\item The indicator needs only the rules and the goals: organizers can compare rules and formats in simulations before adopting them
+\end{itemize}
 \end{frame}
 
 \begin{frame}{Limitations and next steps}
@@ -672,66 +675,6 @@ We find no sign that the move to head-to-head for 2026 reduces suspense on the f
 % ============================================================
 \appendix
 \section*{Backup}
-
-\begin{frame}{Backup: the same groups under both rules}
-\centering\small
-\begin{tabular}{l cccc cc}
-\toprule
- & & & & & \multicolumn{2}{c}{$p$-value}\\
-\cmidrule(lr){6-7}
- & Groups & H2H & GD & H2H $-$ GD & t-test & Wilcoxon\\
-\midrule
-\multicolumn{7}{l}{\textit{World Cup 1994 to 2026}}\\
-Suspense & 74 & 0.517 & 0.522 & $-0.005$ & 0.768 & 0.790\\
-Qualification count & 74 & 0.623 & 0.664 & $-0.041$ & 0.388 & 0.312\\
-\midrule
-\multicolumn{7}{l}{\textit{European Championship 1996 to 2024}}\\
-Suspense & 37 & 0.637 & 0.627 & $+0.010$ & 0.463 & 0.500\\
-Qualification count & 37 & 1.033 & 1.148 & $-0.115$ & 0.311 & 0.625\\
-\bottomrule
-\end{tabular}
-\vspace{1em}
-\begin{itemize}
-\item Same goals, each group ranked under both rules: holds fixed the strategic choices made under the rule in force
-\item Minute by minute: World Cup $+0.001$ ($p=0.930$), Euro $+0.034$ ($p=0.063$, 38 groups)
-\end{itemize}
-\src{Group means over the goals of the final matchday (Euro 2024 Group C had none).}
-\end{frame}
-
-\begin{frame}{Backup: the rule matters in few groups}
-\centering
-\includegraphics[width=0.85\textwidth]{group_differences.pdf}
-\vspace{-0.3em}
-\begin{itemize}\small
-\item World Cup: 12 of 74 groups differ, GD higher in 7 of them. Euro: 3 of 37, GD higher in 1
-\item The gap does not differ significantly between the two tournaments (Welch test, $p=0.48$)
-\end{itemize}
-\src{Bars show H2H minus GD. Groups with no difference are not shown.}
-\end{frame}
-
-\begin{frame}{Backup: suspense, turnover and group imbalance}
-\centering\small
-\begin{tabular}{l cc cc}
-\toprule
- & \multicolumn{2}{c}{World Cup} & \multicolumn{2}{c}{European Championship}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Correlation & H2H & GD & H2H & GD\\
-\midrule
-\multicolumn{5}{l}{\textit{Goal level}}\\
-Suspense and qualification count & 0.622 & 0.738 & 0.502 & 0.575\\
-Suspense and Elo std & $-0.113$ & $-0.145$ & $-0.042$ & $-0.053$\\
-Qualification count and Elo std & $-0.117$ & $-0.194$ & 0.062 & 0.109\\
-\midrule
-\multicolumn{5}{l}{\textit{Minute by minute}}\\
-Suspense and qualification count & 0.530 & 0.590 & 0.384 & 0.470\\
-Suspense and Elo std & $-0.100$ & $-0.126$ & $-0.016$ & $-0.011$\\
-Qualification count and Elo std & $-0.122$ & $-0.199$ & 0.073 & 0.076\\
-\bottomrule
-\end{tabular}
-\vspace{0.8em}
-
-More balanced World Cup groups have somewhat more suspense. In the Euro the correlation is close to zero.
-\end{frame}
 
 \begin{frame}{Backup: distribution of goals over time}
 \centering
@@ -760,8 +703,6 @@ More balanced World Cup groups have somewhat more suspense. In the Euro the corr
 \end{itemize}
 \end{column}
 \end{columns}
-\vspace{0.6em}
-\textit{Robustness:} if unplayed groups enter the thirds' ranking with their first two matches only (instead of 0--0), the H2H $-$ GD difference in suspense for the same groups is $-0.010$ in the World Cup ($p=0.55$) and $+0.018$ in the Euro ($p=0.26$).
 \end{frame}
 
 \begin{frame}[allowframebreaks,noframenumbering]{References}
