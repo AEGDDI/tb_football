@@ -83,13 +83,16 @@ def main():
         tmp = Path(tmp)
         for d in ('tables', 'images'):
             shutil.copytree(PAPER / d, tmp / d)
+        used = set(re.findall(r'\\input\{tables/([^}]+)\}', (PAPER / 'main.tex').read_text(encoding='utf8')))
         for f in (tmp / 'tables').glob('*.tex'):
+            if f.stem not in used:                        # tables the paper does not include
+                continue
             f.write_text(prepare(f.read_text(encoding='utf8'), L, table=True), encoding='utf8')
         tex = number_headings((PAPER / 'main.tex').read_text(encoding='utf8'))
         (tmp / 'main.tex').write_text(prepare(tex, L), encoding='utf8')
         subprocess.run(['pandoc', 'main.tex', '-f', 'latex', '-t', 'docx', '--citeproc',
                         f'--bibliography={PAPER / "reference.bib"}', f'--csl={PAPER / "apa.csl"}',
-                        f'--reference-doc={REFDOC}', '-o', str(OUT)], cwd=tmp, check=True)
+                        f'--reference-doc={REFDOC}', '-M', 'reference-section-title=References', '-o', str(OUT)], cwd=tmp, check=True)
     widen(OUT)
     tables(OUT)
     title_page(OUT)

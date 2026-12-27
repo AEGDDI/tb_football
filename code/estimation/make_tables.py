@@ -70,7 +70,7 @@ def regtable(name, label, caption, models, heads, notes):
     cols = 'l ' + ' '.join(['cc'] * k)
     span = ''.join(f'\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}' for i in range(k))
     L = [r'\begin{table}[H]', r'\centering', f'\\caption{{{caption}}}', f'\\label{{{label}}}', r'\begin{threeparttable}',
-         r'\small', f'\\begin{{tabular}}{{{cols}}}', r'\toprule']
+         r'\small' if k < 3 else r'\footnotesize', f'\\begin{{tabular}}{{{cols}}}', r'\toprule']
     for h in heads:
         L.append(' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x}}}' for x in h) + ' ' + BS)
     L += [span, ' & ' + ' & '.join(f'({i})' for i in range(1, 2 * k + 1)) + ' ' + BS, r'\midrule',
@@ -84,7 +84,6 @@ def regtable(name, label, caption, models, heads, notes):
         L.append(f'{lab} & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
         L.append(' & ' + ' & '.join(x[1] for x in a) + ' ' + BS + '[2pt]')
     L.append('Observations & ' + ' & '.join(nobs(c['n']) for c in cols_a) + ' ' + BS)
-    L.append(r'Pseudo $R^2$ & ' + ' & '.join(f'{c["r2"]:.3f}' for c in cols_a) + ' ' + BS)
     L += [r'\midrule', f'\\multicolumn{{{2 * k + 1}}}{{l}}{{\\textit{{Panel B: Robustness, head-to-head rule only '
           f'(all specifications include year trend)}}}} {BS}[2pt]',
           ' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{m if m[0] == "M" else "MBM-" + m}}}' for m in models) + ' ' + BS,
@@ -93,7 +92,7 @@ def regtable(name, label, caption, models, heads, notes):
         a = [est(Q[m, s]) for m in models]
         L.append(f'{lab} & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x[0]}}}' for x in a) + ' ' + BS)
         L.append(' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{x[1]}}}' for x in a) + ' ' + BS)
-    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\small', r'\item \textit{Notes:} ' + notes + ' ' + STARS,
+    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\footnotesize', r'\item \textit{Notes:} ' + notes + ' ' + STARS,
           r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
     wr(name, L)
 
@@ -143,18 +142,26 @@ def desc(name, level, label, caption, rows, unit):
             x = p[v]
             cells += [f'{x.mean():.{dec}f}', f'{x.std():.{dec}f}', f'{x.min():.0f}', f'{x.max():.0f}']
         L.append(f'{lab:<18} & ' + ' & '.join(cells) + ' ' + BS)
+    if level == 'mbm':                            # the main outcome, one value per group
+        G = R['G']
+        cells = []
+        for x in (G[G.h2h == 0].main, G[G.h2h == 1].main):
+            cells += [f'{x.mean():.1f}', f'{x.std():.1f}', f'{x.min():.0f}', f'{x.max():.0f}']
+        L.append(r'Minutes with suspense, per group & ' + ' & '.join(cells) + ' ' + BS)
     groups = [p.groupby(['year', 'stage']).ngroups for p in parts]
     L += [r'\midrule', f'Observations       & \\multicolumn{{4}}{{c}}{{{nobs(len(parts[0]))}}} & '
           f'\\multicolumn{{4}}{{c}}{{{nobs(len(parts[1]))}}} ' + BS,
           f'Groups             & \\multicolumn{{4}}{{c}}{{{groups[0]}}} & \\multicolumn{{4}}{{c}}{{{groups[1]}}} ' + BS,
-          r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\small',
+          r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\footnotesize',
           r'\item \textit{Notes:} ' + unit + f' Overall goal difference: {SAMPLE_GD}. Head-to-head: {SAMPLE_H2H}. '
           r'\textit{Qual.\ changed} equals~1 when the set of qualifying teams changes with the (last) goal. '
           r'\textit{Qual.\ count} is the cumulative number of such changes within the group. \textit{Suspense} equals~1 '
           r'when one more goal would change the set of qualifying teams. '
           + (r'\textit{Elo (favourite)} and \textit{Elo (underdog)} are the Elo ratings of the stronger and weaker team in the '
              r'match of the goal. ' if level == 'goals' else '')
-          + r'\textit{Elo 1st}--\textit{Elo 4th} are the Elo ratings of the four teams of the group, from highest to lowest.',
+          + r'\textit{Elo 1st}--\textit{Elo 4th} are the Elo ratings of the four teams of the group, from highest to lowest.'
+          + (r' \textit{Minutes with suspense, per group} is the number of minutes, from minute~1 to minute~90 of the final '
+             r'matchday, in which \textit{suspense} equals~1; one value per group.' if level == 'mbm' else ''),
           r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}']
     wr(name, L)
     return parts
@@ -267,7 +274,7 @@ def minutes_table():
         a = [est2((M[k, t]['params']['h2h'], M[k, t]['bse']['h2h'], M[k, t]['p']['h2h'])) for t in (False, True)]
         L.append(f'{lab} & ' + ' & '.join(x[0] for x in a) + ' ' + BS)
         L.append(' & ' + ' & '.join(x[1] for x in a) + ' ' + BS)
-    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\small',
+    L += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}', r'\footnotesize',
           r'\item \textit{Notes:} The dependent variable is the number of minutes, from minute 1 to minute 90 of the '
           r'final matchday, in which \textit{suspense} equals 1 under the rule the group applied (both matches of a group '
           f'are played at the same time); one observation per group. ' + COMMON + 'On average, groups have '
